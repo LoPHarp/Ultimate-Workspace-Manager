@@ -1,0 +1,11 @@
+/build/
+/out/
+/.vs/
+/CMakeSettings.json
+/CompilerIdCXX/
+*.exe
+*.obj
+*.pdb
+*.ilk
+*.suo
+*.user
