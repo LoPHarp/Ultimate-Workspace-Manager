@@ -41,7 +41,7 @@ QString guess(const QString &text)
         ++filled;
         prompts += prompt.match(line).hasMatch();
         codeLines += code.match(line).hasMatch();
-        if (i + 1 < lines.size() && line.trimmed().size() > 30 && !endsSentence(line) && !lines[i + 1].trimmed().isEmpty()
+        if (i + 1 < lines.size() && line.trimmed().size() > 20 && !endsSentence(line) && !lines[i + 1].trimmed().isEmpty()
             && !isListItem(lines[i + 1]))
             ++broken;
     }

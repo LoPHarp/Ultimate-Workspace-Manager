@@ -458,7 +458,12 @@ bool Calculator::money(const QString &in, CalcResult &r) const
     const QString to = currencyCode(m.captured(4));
     if (from.isEmpty() || to.isEmpty())
         return false;
-    const auto amount = tryNumber(m.captured(2));
+    QString digits = m.captured(2);
+    // "$1,500" is American writing, there the comma always splits thousands.
+    static const Re thousands(R"(,(?=\d{3}(?!\d)))");
+    if (!m.captured(1).isEmpty())
+        digits.remove(thousands);
+    const auto amount = tryNumber(digits);
     if (!amount)
         return false;
     r.kind = "money";

@@ -1,15 +1,17 @@
 #include "CipherSort.h"
 
+#include "I18n.h"
+#include "crypto/container.h"
+#include "crypto/legacy.h"
+
+#include <QBuffer>
+#include <QDateTime>
 #include <QMap>
 #include <QRegularExpression>
-#include <sodium.h>
 
 namespace ciphersort {
 
 namespace {
-
-const QByteArray kOld = "CPSORT";
-const QByteArray kNew = "CPSORT2\n";
 
 bool lessNoCase(const QString &a, const QString &b)
 {
@@ -19,45 +21,6 @@ bool lessNoCase(const QString &a, const QString &b)
 bool lessTrimmed(const QString &a, const QString &b)
 {
     return QString::compare(a.trimmed(), b.trimmed(), Qt::CaseInsensitive) < 0;
-}
-
-QByteArray xorStream(QByteArray data, const QByteArray &key)
-{
-    for (qsizetype i = 0; i < data.size(); ++i)
-        data[i] = char(data[i] ^ key[i % key.size()]);
-    return data;
-}
-
-QByteArray rc4(QByteArray data, const QByteArray &key)
-{
-    unsigned char s[256];
-    for (int i = 0; i < 256; ++i)
-        s[i] = uchar(i);
-    unsigned j = 0;
-    for (int i = 0; i < 256; ++i) {
-        j = (j + s[i] + uchar(key[i % key.size()])) % 256;
-        std::swap(s[i], s[j]);
-    }
-    unsigned i = 0;
-    j = 0;
-    for (char &c : data) {
-        i = (i + 1) % 256;
-        j = (j + s[i]) % 256;
-        std::swap(s[i], s[j]);
-        c = char(c ^ s[(s[i] + s[j]) % 256]);
-    }
-    return data;
-}
-
-const unsigned char *u8(const QByteArray &b) { return reinterpret_cast<const unsigned char *>(b.constData()); }
-unsigned char *u8(QByteArray &b) { return reinterpret_cast<unsigned char *>(b.data()); }
-
-QByteArray derive(const QString &password, const QByteArray &salt)
-{
-    const QByteArray pw = password.toUtf8();
-    QByteArray key(32, Qt::Uninitialized);
-    return crypto_pwhash(u8(key), 32, pw.constData(), size_t(pw.size()), u8(salt), crypto_pwhash_OPSLIMIT_INTERACTIVE, crypto_pwhash_MEMLIMIT_INTERACTIVE,
-                         crypto_pwhash_ALG_ARGON2ID13) == 0 ? key : QByteArray();
 }
 
 }
@@ -128,71 +91,92 @@ QStringList links(const QString &line)
     return out;
 }
 
-bool isStrong(const QByteArray &data)
+static QString explain(cs::CryptoError e)
 {
-    return data.startsWith(kNew);
-}
-
-Cipher detect(const QByteArray &data, const QString &password)
-{
-    if (isStrong(data))
-        return Cipher::Strong;
-    const QByteArray key = password.toUtf8();
-    if (key.isEmpty() || data.size() < 7)
-        return Cipher::None;
-    const QByteArray head = xorStream(data.left(7), key);
-    if (!head.startsWith(kOld))
-        return Cipher::None;
-    return head[6] == 'X' ? Cipher::Xor : head[6] == 'R' ? Cipher::Rc4 : Cipher::None;
-}
-
-QByteArray legacy(const QByteArray &data, const QString &password, Cipher method)
-{
-    const QByteArray key = password.toUtf8();
-    return method == Cipher::Xor ? xorStream(data, key) : rc4(data, key);
-}
-
-QByteArray encrypt(const QByteArray &data, const QString &password, Cipher method)
-{
-    if (password.isEmpty())
-        return {};
-    if (method == Cipher::Xor || method == Cipher::Rc4)
-        return xorStream(kOld + (method == Cipher::Xor ? 'X' : 'R'), password.toUtf8()) + legacy(data, password, method);
-    if (sodium_init() < 0)
-        return {};
-    // CPSORT2\n | salt 16 | nonce 24 | XChaCha20-Poly1305(Argon2id(password, salt))
-    QByteArray head = kNew;
-    QByteArray rnd(crypto_pwhash_SALTBYTES + crypto_aead_xchacha20poly1305_ietf_NPUBBYTES, Qt::Uninitialized);
-    randombytes_buf(rnd.data(), size_t(rnd.size()));
-    head += rnd;
-    const QByteArray key = derive(password, rnd.left(crypto_pwhash_SALTBYTES)), nonce = rnd.mid(crypto_pwhash_SALTBYTES);
-    if (key.isEmpty())
-        return {};
-    QByteArray body(data.size() + crypto_aead_xchacha20poly1305_ietf_ABYTES, Qt::Uninitialized);
-    crypto_aead_xchacha20poly1305_ietf_encrypt(u8(body), nullptr, u8(data), size_t(data.size()), u8(kNew), size_t(kNew.size()), nullptr, u8(nonce), u8(key));
-    return head + body;
-}
-
-QByteArray decrypt(const QByteArray &data, const QString &password, Cipher *was, bool *ok)
-{
-    *ok = false;
-    const Cipher c = detect(data, password);
-    if (was)
-        *was = c;
-    if (c == Cipher::Xor || c == Cipher::Rc4) {
-        *ok = true;
-        return legacy(data.mid(7), password, c);
+    using E = cs::CryptoError;
+    switch (e) {
+    case E::None: return {};
+    case E::EmptyPassword: return tr_("Введите пароль");
+    case E::WrongPassword: return tr_("Пароль не подошёл");
+    case E::NeedsKeyFile: return tr_("Файл закрыт ещё и ключевым файлом. Откройте его в самом CipherSort.");
+    case E::NotEncrypted: return tr_("Это не файл CipherSort");
+    case E::NewerVersion: return tr_("Файл сделан более новой версией CipherSort");
+    case E::UnsafeParameters:
+    case E::Damaged:
+    case E::Truncated: return tr_("Файл повреждён");
+    case E::OutOfMemory: return tr_("Не хватило памяти");
+    default: return tr_("Файл не прочитался");
     }
-    constexpr int head = 8 + crypto_pwhash_SALTBYTES + crypto_aead_xchacha20poly1305_ietf_NPUBBYTES;
-    if (c != Cipher::Strong || sodium_init() < 0 || data.size() < head + int(crypto_aead_xchacha20poly1305_ietf_ABYTES))
+}
+
+bool looksEncrypted(const QByteArray &data, const QString &fileName)
+{
+    return cs::looksEncrypted(data.left(cs::ContainerHeader::Size)) || cs::looksArmored(data) || cs::maybeLegacy(data.left(4096), fileName);
+}
+
+Opened open(const QByteArray &data, const QString &password)
+{
+    Opened r;
+    if (password.isEmpty()) {
+        r.error = explain(cs::CryptoError::EmptyPassword);
+        return r;
+    }
+    if (!cs::initCrypto()) {
+        r.error = tr_("Библиотека шифрования не запустилась");
+        return r;
+    }
+    QByteArray bytes = cs::looksArmored(data) ? cs::fromArmor(data) : data;
+    if (cs::looksEncrypted(bytes)) {
+        QBuffer in(&bytes), out(&r.plain);
+        in.open(QIODevice::ReadOnly);
+        out.open(QIODevice::WriteOnly);
+        cs::Metadata meta;
+        const cs::CryptoError e = cs::unseal(in, out, password, {}, &meta);
+        r.ok = e == cs::CryptoError::None;
+        r.error = explain(e);
+        r.format = "CipherSort 3";
+        r.name = meta.name;
+        if (!r.ok)
+            r.plain.clear();
+        return r;
+    }
+    const cs::LegacyResult old = cs::openLegacy(bytes, password);
+    if (old.kind == cs::LegacyKind::None) {
+        r.error = tr_("Пароль не подошёл, или это не файл CipherSort");
+        return r;
+    }
+    r.ok = true;
+    r.plain = old.plain;
+    r.format = old.kind == cs::LegacyKind::V1Xor ? "CipherSort 1" : old.kind == cs::LegacyKind::V2Xor ? "CipherSort 2 (XOR)" : "CipherSort 2 (RC4)";
+    r.leaked = cs::leakedPasswordBytes(old.kind);
+    return r;
+}
+
+QByteArray encrypt(const QByteArray &data, const QString &password, const QString &fileName, bool armor, QString *error)
+{
+    cs::FileKey key;
+    cs::CryptoError e = cs::initCrypto() ? cs::FileKey::create(password, {}, cs::KdfParams::strong(), &key) : cs::CryptoError::OutOfMemory;
+    QByteArray result;
+    if (e == cs::CryptoError::None) {
+        QByteArray bytes = data;
+        QBuffer in(&bytes), out(&result);
+        in.open(QIODevice::ReadOnly);
+        out.open(QIODevice::WriteOnly);
+        cs::Metadata meta;
+        meta.name = fileName;
+        meta.size = data.size();
+        meta.modifiedMs = QDateTime::currentMSecsSinceEpoch();
+        meta.isText = true;
+        meta.encoding = "UTF-8";
+        meta.lineEnd = "LF";
+        e = cs::seal(in, out, key, meta);
+    }
+    if (e != cs::CryptoError::None) {
+        if (error)
+            *error = explain(e);
         return {};
-    const QByteArray key = derive(password, data.mid(8, crypto_pwhash_SALTBYTES)), nonce = data.mid(8 + crypto_pwhash_SALTBYTES, crypto_aead_xchacha20poly1305_ietf_NPUBBYTES);
-    const QByteArray body = data.mid(head);
-    QByteArray plain(body.size() - crypto_aead_xchacha20poly1305_ietf_ABYTES, Qt::Uninitialized);
-    if (key.isEmpty() || crypto_aead_xchacha20poly1305_ietf_decrypt(u8(plain), nullptr, nullptr, u8(body), size_t(body.size()), u8(kNew), size_t(kNew.size()), u8(nonce), u8(key)) != 0)
-        return {};
-    *ok = true;
-    return plain;
+    }
+    return armor ? cs::toArmor(result) : result;
 }
 
 }

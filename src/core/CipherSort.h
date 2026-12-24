@@ -4,8 +4,7 @@
 #include <QString>
 #include <QStringList>
 
-// CipherSort engine: sorting exactly as in the original program, its old RC4/XOR files,
-// and a strong format for new ones.
+// CipherSort engine: sorting exactly as in the original program plus its file formats.
 namespace ciphersort {
 
 enum class Method { Prefix, WholeLine, Alphabetical, PrefixAlphabetical };
@@ -30,12 +29,20 @@ QList<Group> sort(const QStringList &lines, const Config &config);
 QString render(const QList<Group> &groups, bool headers);
 QStringList links(const QString &line);
 
-enum class Cipher { None, Xor, Rc4, Strong };
-// None when the bytes are not an encrypted file or the password is wrong.
-Cipher detect(const QByteArray &data, const QString &password);
-QByteArray legacy(const QByteArray &data, const QString &password, Cipher method);
-QByteArray encrypt(const QByteArray &data, const QString &password, Cipher method);
-QByteArray decrypt(const QByteArray &data, const QString &password, Cipher *was, bool *ok);
-bool isStrong(const QByteArray &data);
+// Files of CipherSort 3 (.csort) and of the old versions 1.0 and 2.0. New files are always
+// written in the new format, the old ciphers leak the password.
+struct Opened
+{
+    bool ok = false;
+    QByteArray plain;
+    QString format;   // "CipherSort 3", "CipherSort 2 (RC4)"...
+    QString name;     // original file name, when the format keeps it
+    int leaked = 0;   // first characters of the password readable from an old file
+    QString error;
+};
+
+bool looksEncrypted(const QByteArray &data, const QString &fileName);
+Opened open(const QByteArray &data, const QString &password);
+QByteArray encrypt(const QByteArray &data, const QString &password, const QString &fileName, bool armor, QString *error);
 
 }

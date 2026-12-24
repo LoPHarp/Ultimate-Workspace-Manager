@@ -1,36 +1,49 @@
-cmake_minimum_required(VERSION 3.20)
-project(UltimateWorkspaceManager LANGUAGES CXX)
+cmake_minimum_required(VERSION 3.21)
+project(UltimateWorkspaceManager VERSION 1.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
-
 set(CMAKE_AUTOMOC ON)
-set(CMAKE_AUTORCC ON)
-set(CMAKE_AUTOUIC ON)
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release)
+endif()
 
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets)
+option(UWM_TESTS "Build the tests" ON)
 
-set(CORE_SOURCES
-    src/main.cpp
-    src/Logger.hpp
-    src/Logger.cpp
-    src/MenuController.hpp
-    src/MenuController.cpp
-    src/ModuleAudio/ModuleAudio.hpp
-    src/ModuleAudio/ModuleAudio.cpp
-)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Network Concurrent Qml Quick QuickControls2 ShaderTools)
+qt_standard_project_setup(REQUIRES 6.5)
+qt_policy(SET QTP0001 NEW)
+if(QT_KNOWN_POLICY_QTP0004)
+    qt_policy(SET QTP0004 NEW)
+endif()
 
-set(GUI_SOURCES
-    src/MainWindow.h
-    src/MainWindow.cpp
-    src/MainWindow.ui
-)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(SODIUM REQUIRED IMPORTED_TARGET "libsodium>=1.0.19")
+pkg_check_modules(RNNOISE IMPORTED_TARGET rnnoise)
+if(UNIX)
+    find_package(Qt6 REQUIRED COMPONENTS DBus)
+    pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse)
+    pkg_check_modules(XTEST IMPORTED_TARGET xtst x11)
+endif()
 
-add_executable(UltimateWorkspaceManager WIN32 ${CORE_SOURCES} ${GUI_SOURCES})
+add_compile_options($<$<CXX_COMPILER_ID:GNU,Clang>:-Wall$<SEMICOLON>-Wextra>)
 
-target_link_libraries(UltimateWorkspaceManager PRIVATE
-    Qt6::Core
-    Qt6::Gui
-    Qt6::Widgets
-)
+file(GLOB CORE_SOURCES CONFIGURE_DEPENDS src/core/*.cpp src/core/*.h src/core/csort/crypto/*.cpp src/core/csort/crypto/*.h)
+qt_add_library(uwm_core STATIC ${CORE_SOURCES})
+target_include_directories(uwm_core PUBLIC src/core src/core/csort)
+target_link_libraries(uwm_core PUBLIC Qt6::Core Qt6::Gui Qt6::Network PRIVATE PkgConfig::SODIUM)
+if(RNNOISE_FOUND)
+    target_link_libraries(uwm_core PRIVATE PkgConfig::RNNOISE)
+    target_compile_definitions(uwm_core PRIVATE UWM_RNNOISE)
+endif()
+
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/src/CMakeLists.txt)
+    add_subdirectory(src)
+endif()
+
+if(UWM_TESTS)
+    enable_testing()
+    find_package(Qt6 REQUIRED COMPONENTS Test)
+    add_subdirectory(tests)
+endif()

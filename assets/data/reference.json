@@ -1,0 +1,944 @@
+[
+ {
+  "names": [
+   "std::vector",
+   "vector<"
+  ],
+  "title": "std::vector",
+  "ru": "Массив, который сам растёт. Элементы лежат в памяти подряд, поэтому обход быстрый.",
+  "en": "A growing array. Elements sit next to each other in memory, so walking over it is fast.",
+  "code": "std::vector<int> v{1, 2, 3};\nv.push_back(4);",
+  "header": "<vector>",
+  "cost": "push_back O(1), вставка в середину O(n)",
+  "since": "",
+  "link": "https://en.cppreference.com/w/cpp/search?search=std::vector"
+ },
+ {
+  "names": [
+   "std::map",
+   "map<"
+  ],
+  "title": "std::map",
+  "ru": "Словарь «ключ → значение», ключи всегда по порядку.",
+  "en": "Key to value dictionary, keys always sorted.",
+  "code": "std::map<std::string, int> age;\nage[\"Ann\"] = 30;",
+  "header": "<map>",
+  "cost": "O(log n)",
+  "since": "",
+  "link": "https://en.cppreference.com/w/cpp/search?search=std::map"
+ },
+ {
+  "names": [
+   "std::unordered_map",
+   "unordered_map"
+  ],
+  "title": "std::unordered_map",
+  "ru": "Словарь на хэш-таблице: быстрее map, но порядок ключей случайный.",
+  "en": "Hash table dictionary: faster than map, no order of keys.",
+  "code": "std::unordered_map<int, int> m;\nif (auto it = m.find(7); it != m.end()) ...",
+  "header": "<unordered_map>",
+  "cost": "O(1) в среднем, O(n) в худшем",
+  "since": "C++11",
+  "link": "https://en.cppreference.com/w/cpp/search?search=std::unordered_map"
+ },
+ {
+  "names": [
+   "std::set",
+   "set<"
+  ],
+  "title": "std::set",
+  "ru": "Набор без повторов, всегда отсортирован.",
+  "en": "Sorted collection without duplicates.",
+  "code": "std::set<int> s{3, 1, 2};",
+  "header": "<set>",
+  "cost": "O(log n)",
+  "since": "",
+  "link": "https://en.cppreference.com/w/cpp/search?search=std::set"
+ },
+ {
+  "names": [
+   "std::string_view",
+   "string_view"
+  ],
+  "title": "std::string_view",
+  "ru": "Взгляд на чужую строку без копирования. Живёт не дольше самой строки.",
+  "en": "A view of someone else's string, no copy. Must not outlive the string.",
+  "code": "void log(std::string_view text);",
+  "header": "<string_view>",
+  "cost": "O(1)",
+  "since": "C++17",
+  "link": "https://en.cppreference.com/w/cpp/search?search=std::string_view"
+ },
+ {
+  "names": [
+   "std::span",
+   "span<"
+  ],
+  "title": "std::span",
+  "ru": "Взгляд на кусок массива: указатель и длина в одном.",
+  "en": "A view of a part of an array: pointer and length together.",
+  "code": "void fill(std::span<int> data);",
+  "header": "<span>",
+  "cost": "O(1)",
+  "since": "C++20",
+  "link": "https://en.cppreference.com/w/cpp/search?search=std::span"
+ },
+ {
+  "names": [
+   "std::unique_ptr",
+   "unique_ptr",
+   "std::make_unique",
+   "make_unique"
+  ],
+  "title": "std::unique_ptr",
+  "ru": "Единственный владелец объекта. Сам удалит его, когда выйдет из области видимости. Копировать нельзя, можно передать через std::move.",
+  "en": "The only owner of an object, deletes it at the end of the scope. Cannot be copied, only moved.",
+  "code": "auto p = std::make_unique<Foo>(42);",
+  "header": "<memory>",
+  "cost": "",
+  "since": "C++11",
+  "link": "https://en.cppreference.com/w/cpp/search?search=std::unique_ptr"
+ },
+ {
+  "names": [
+   "std::shared_ptr",
+   "shared_ptr",
+   "std::make_shared",
+   "make_shared"
+  ],
+  "title": "std::shared_ptr",
+  "ru": "Общее владение: объект живёт, пока есть хотя бы один shared_ptr. Два объекта, которые держат друг друга, не удалятся никогда.",
+  "en": "Shared ownership: the object lives while at least one shared_ptr exists. Two objects holding each other never die.",
+  "code": "auto p = std::make_shared<Foo>();",
+  "header": "<memory>",
+  "cost": "",
+  "since": "C++11",
+  "link": "https://en.cppreference.com/w/cpp/search?search=std::shared_ptr"
+ },
+ {
+  "names": [
+   "std::weak_ptr",
+   "weak_ptr"
+  ],
+  "title": "std::weak_ptr",
+  "ru": "Ссылка на объект shared_ptr, которая не продлевает ему жизнь. Нужна, чтобы разорвать кольцо.",
+  "en": "Points to a shared_ptr object without keeping it alive. Breaks ownership cycles.",
+  "code": "if (auto p = weak.lock()) p->run();",
+  "header": "<memory>",
+  "cost": "",
+  "since": "C++11",
+  "link": "https://en.cppreference.com/w/cpp/search?search=std::weak_ptr"
+ },
+ {
+  "names": [
+   "std::move"
+  ],
+  "title": "std::move",
+  "ru": "Не двигает ничего сам, а разрешает забрать содержимое объекта. После этого объект пустой, но целый.",
+  "en": "Moves nothing by itself, it only permits stealing the contents. The object stays valid but empty.",
+  "code": "names.push_back(std::move(name));",
+  "header": "<utility>",
+  "cost": "",
+  "since": "C++11",
+  "link": "https://en.cppreference.com/w/cpp/search?search=std::move"
+ },
+ {
+  "names": [
+   "std::forward"
+  ],
+  "title": "std::forward",
+  "ru": "Передаёт аргумент шаблона дальше так, как он пришёл: временный останется временным.",
+  "en": "Passes a template argument on exactly as it came.",
+  "code": "return make(std::forward<Args>(args)...);",
+  "header": "<utility>",
+  "cost": "",
+  "since": "C++11",
+  "link": "https://en.cppreference.com/w/cpp/search?search=std::forward"
+ },
+ {
+  "names": [
+   "std::optional",
+   "optional<"
+  ],
+  "title": "std::optional",
+  "ru": "Значение, которого может не быть. Лучше, чем возвращать -1 или nullptr.",
+  "en": "A value that may be absent. Better than returning -1 or nullptr.",
+  "code": "std::optional<int> find();\nif (auto v = find()) use(*v);",
+  "header": "<optional>",
+  "cost": "",
+  "since": "C++17",
+  "link": "https://en.cppreference.com/w/cpp/search?search=std::optional"
+ },
+ {
+  "names": [
+   "std::variant",
+   "variant<"
+  ],
+  "title": "std::variant",
+  "ru": "Одно значение из заданного списка типов, безопасная замена union.",
+  "en": "One value out of a list of types, a safe union.",
+  "code": "std::variant<int, std::string> v = \"hi\";\nstd::visit(printer, v);",
+  "header": "<variant>",
+  "cost": "",
+  "since": "C++17",
+  "link": "https://en.cppreference.com/w/cpp/search?search=std::variant"
+ },
+ {
+  "names": [
+   "std::expected",
+   "expected<"
+  ],
+  "title": "std::expected",
+  "ru": "Результат или ошибка в одном значении.",
+  "en": "A result or an error in one value.",
+  "code": "std::expected<File, Error> open(Path);",
+  "header": "<expected>",
+  "cost": "",
+  "since": "C++23",
+  "link": "https://en.cppreference.com/w/cpp/search?search=std::expected"
+ },
+ {
+  "names": [
+   "std::function",
+   "function<"
+  ],
+  "title": "std::function",
+  "ru": "Хранит что угодно вызываемое: функцию, лямбду, метод.",
+  "en": "Holds anything callable: function, lambda, method.",
+  "code": "std::function<int(int)> f = [](int x) { return x * 2; };",
+  "header": "<functional>",
+  "cost": "",
+  "since": "C++11",
+  "link": "https://en.cppreference.com/w/cpp/search?search=std::function"
+ },
+ {
+  "names": [
+   "std::sort",
+   "std::ranges::sort"
+  ],
+  "title": "std::sort",
+  "ru": "Сортирует на месте. Равные элементы могут поменяться местами, для сохранения порядка есть std::stable_sort.",
+  "en": "Sorts in place. Equal elements may swap, use std::stable_sort to keep their order.",
+  "code": "std::sort(v.begin(), v.end(), std::greater{});",
+  "header": "<algorithm>",
+  "cost": "O(n log n)",
+  "since": "",
+  "link": "https://en.cppreference.com/w/cpp/search?search=std::sort"
+ },
+ {
+  "names": [
+   "std::lower_bound",
+   "lower_bound"
+  ],
+  "title": "std::lower_bound",
+  "ru": "Первый элемент не меньше искомого. Работает только в отсортированном диапазоне.",
+  "en": "The first element not less than the value. The range must be sorted.",
+  "code": "auto it = std::lower_bound(v.begin(), v.end(), 42);",
+  "header": "<algorithm>",
+  "cost": "O(log n)",
+  "since": "",
+  "link": "https://en.cppreference.com/w/cpp/search?search=std::lower_bound"
+ },
+ {
+  "names": [
+   "std::find_if",
+   "find_if"
+  ],
+  "title": "std::find_if",
+  "ru": "Первый элемент, для которого условие верно, или end().",
+  "en": "The first element that satisfies the condition, or end().",
+  "code": "auto it = std::find_if(v.begin(), v.end(), [](int x) { return x > 3; });",
+  "header": "<algorithm>",
+  "cost": "O(n)",
+  "since": "",
+  "link": "https://en.cppreference.com/w/cpp/search?search=std::find_if"
+ },
+ {
+  "names": [
+   "std::accumulate",
+   "accumulate"
+  ],
+  "title": "std::accumulate",
+  "ru": "Сворачивает диапазон в одно значение. Тип результата берётся из начального значения: 0 даст int, 0.0 даст double.",
+  "en": "Folds a range into one value. The type of the initial value decides the type of the result.",
+  "code": "double sum = std::accumulate(v.begin(), v.end(), 0.0);",
+  "header": "<numeric>",
+  "cost": "O(n)",
+  "since": "",
+  "link": "https://en.cppreference.com/w/cpp/search?search=std::accumulate"
+ },
+ {
+  "names": [
+   "std::thread"
+  ],
+  "title": "std::thread",
+  "ru": "Отдельный поток. Перед удалением нужен join() или detach(), иначе программа упадёт. В C++20 есть std::jthread, он ждёт сам.",
+  "en": "A thread. Must be joined or detached before destruction. std::jthread in C++20 joins by itself.",
+  "code": "std::thread t(work);\nt.join();",
+  "header": "<thread>",
+  "cost": "",
+  "since": "C++11",
+  "link": "https://en.cppreference.com/w/cpp/search?search=std::thread"
+ },
+ {
+  "names": [
+   "std::mutex",
+   "std::lock_guard",
+   "lock_guard",
+   "std::scoped_lock",
+   "std::unique_lock"
+  ],
+  "title": "std::mutex",
+  "ru": "Пускает к общим данным один поток за раз. Запирать лучше через std::scoped_lock, он сам откроет.",
+  "en": "Lets one thread at a time touch shared data. Lock it with std::scoped_lock, it unlocks by itself.",
+  "code": "std::scoped_lock lock(mutex);\n++counter;",
+  "header": "<mutex>",
+  "cost": "",
+  "since": "C++11",
+  "link": "https://en.cppreference.com/w/cpp/search?search=std::mutex"
+ },
+ {
+  "names": [
+   "std::atomic",
+   "atomic<"
+  ],
+  "title": "std::atomic",
+  "ru": "Переменная, которую можно менять из нескольких потоков без мьютекса.",
+  "en": "A variable several threads can change without a mutex.",
+  "code": "std::atomic<int> hits{0};\n++hits;",
+  "header": "<atomic>",
+  "cost": "",
+  "since": "C++11",
+  "link": "https://en.cppreference.com/w/cpp/search?search=std::atomic"
+ },
+ {
+  "names": [
+   "std::async",
+   "std::future"
+  ],
+  "title": "std::async",
+  "ru": "Запускает функцию в фоне и отдаёт std::future с результатом. Без std::launch::async может выполнить её лениво.",
+  "en": "Runs a function in the background and returns a future.",
+  "code": "auto f = std::async(std::launch::async, work);\nauto r = f.get();",
+  "header": "<future>",
+  "cost": "",
+  "since": "C++11",
+  "link": "https://en.cppreference.com/w/cpp/search?search=std::async"
+ },
+ {
+  "names": [
+   "std::chrono",
+   "chrono::"
+  ],
+  "title": "std::chrono",
+  "ru": "Время с единицами измерения: секунды не перепутать с миллисекундами.",
+  "en": "Time with units: seconds never get mixed with milliseconds.",
+  "code": "using namespace std::chrono_literals;\nstd::this_thread::sleep_for(200ms);",
+  "header": "<chrono>",
+  "cost": "",
+  "since": "C++11",
+  "link": "https://en.cppreference.com/w/cpp/search?search=std::chrono"
+ },
+ {
+  "names": [
+   "std::format",
+   "std::print"
+  ],
+  "title": "std::format",
+  "ru": "Собирает строку по шаблону, как f-строки в Python.",
+  "en": "Builds a string from a template, like Python f-strings.",
+  "code": "std::format(\"{} + {} = {:.2f}\", a, b, a + b);",
+  "header": "<format>",
+  "cost": "",
+  "since": "C++20",
+  "link": "https://en.cppreference.com/w/cpp/search?search=std::format"
+ },
+ {
+  "names": [
+   "std::filesystem",
+   "filesystem::",
+   "fs::path"
+  ],
+  "title": "std::filesystem",
+  "ru": "Пути, папки, копирование и обход файлов без системных вызовов.",
+  "en": "Paths, folders, copying and walking files.",
+  "code": "for (auto& e : std::filesystem::recursive_directory_iterator(dir)) ...",
+  "header": "<filesystem>",
+  "cost": "",
+  "since": "C++17",
+  "link": "https://en.cppreference.com/w/cpp/search?search=std::filesystem"
+ },
+ {
+  "names": [
+   "constexpr"
+  ],
+  "title": "constexpr",
+  "ru": "Может быть посчитано при компиляции. consteval обязывает, constexpr разрешает.",
+  "en": "May be computed at compile time. consteval requires it, constexpr allows it.",
+  "code": "constexpr int square(int x) { return x * x; }",
+  "header": "",
+  "cost": "",
+  "since": "C++11",
+  "link": ""
+ },
+ {
+  "names": [
+   "noexcept"
+  ],
+  "title": "noexcept",
+  "ru": "Обещание не бросать исключений. Если нарушить, программа завершится. Помогает vector перемещать элементы вместо копирования.",
+  "en": "A promise not to throw. Breaking it terminates the program.",
+  "code": "Foo(Foo&&) noexcept;",
+  "header": "",
+  "cost": "",
+  "since": "C++11",
+  "link": ""
+ },
+ {
+  "names": [
+   "[[nodiscard]]",
+   "nodiscard"
+  ],
+  "title": "[[nodiscard]]",
+  "ru": "Компилятор предупредит, если результат функции не использован.",
+  "en": "The compiler warns when the result is ignored.",
+  "code": "[[nodiscard]] bool save();",
+  "header": "",
+  "cost": "",
+  "since": "C++17",
+  "link": ""
+ },
+ {
+  "names": [
+   "static_cast",
+   "dynamic_cast",
+   "reinterpret_cast",
+   "const_cast"
+  ],
+  "title": "C++ casts",
+  "ru": "static_cast: обычное преобразование. dynamic_cast: проверка типа во время работы. reinterpret_cast: трактовка битов, опасно. const_cast: снять const.",
+  "en": "static_cast: normal conversion. dynamic_cast: checked at run time. reinterpret_cast: bits as another type, dangerous. const_cast: removes const.",
+  "code": "auto n = static_cast<int>(3.7);",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": "https://en.cppreference.com/w/cpp/language/static_cast"
+ },
+ {
+  "names": [
+   "requires",
+   "concept"
+  ],
+  "title": "concepts",
+  "ru": "Требования к типам шаблона. Ошибка будет на понятном языке, а не на три экрана.",
+  "en": "Requirements for template types with readable errors.",
+  "code": "template <std::integral T>\nT gcd(T a, T b);",
+  "header": "<concepts>",
+  "cost": "",
+  "since": "C++20",
+  "link": "https://en.cppreference.com/w/cpp/language/constraints"
+ },
+ {
+  "names": [
+   "co_await",
+   "co_yield",
+   "co_return"
+  ],
+  "title": "coroutines",
+  "ru": "Функция, которая умеет приостанавливаться и продолжаться с того же места.",
+  "en": "A function that can pause and resume.",
+  "code": "co_yield value;",
+  "header": "<coroutine>",
+  "cost": "",
+  "since": "C++20",
+  "link": "https://en.cppreference.com/w/cpp/language/coroutines"
+ },
+ {
+  "names": [
+   "QObject::connect",
+   "connect("
+  ],
+  "title": "QObject::connect",
+  "ru": "Связывает сигнал со слотом или лямбдой. Третий аргумент (контекст) снимает связь, когда объект удалён.",
+  "en": "Connects a signal to a slot or a lambda. The context argument drops the connection when the object dies.",
+  "code": "connect(button, &QPushButton::clicked, this, [this] { save(); });",
+  "header": "<QObject>",
+  "cost": "",
+  "since": "",
+  "link": "https://doc.qt.io/qt-6/qobject.html#connect"
+ },
+ {
+  "names": [
+   "QProcess"
+  ],
+  "title": "QProcess",
+  "ru": "Запускает внешнюю программу и читает её вывод. waitForFinished() останавливает интерфейс, лучше сигнал finished.",
+  "en": "Starts another program and reads its output. Prefer the finished signal to waitForFinished().",
+  "code": "QProcess p;\np.start(\"git\", {\"status\"});",
+  "header": "<QProcess>",
+  "cost": "",
+  "since": "",
+  "link": "https://doc.qt.io/qt-6/qprocess.html"
+ },
+ {
+  "names": [
+   "QFileSystemWatcher"
+  ],
+  "title": "QFileSystemWatcher",
+  "ru": "Сообщает, что файл или папка изменились. За вложенными папками сам не следит.",
+  "en": "Tells when a file or a folder changes. Does not follow subfolders.",
+  "code": "watcher.addPath(dir);",
+  "header": "<QFileSystemWatcher>",
+  "cost": "",
+  "since": "",
+  "link": "https://doc.qt.io/qt-6/qfilesystemwatcher.html"
+ },
+ {
+  "names": [
+   "QTimer"
+  ],
+  "title": "QTimer",
+  "ru": "Повторяющийся или разовый таймер, работает в цикле событий.",
+  "en": "Repeating or single timer inside the event loop.",
+  "code": "QTimer::singleShot(500, this, &Foo::check);",
+  "header": "<QTimer>",
+  "cost": "",
+  "since": "",
+  "link": "https://doc.qt.io/qt-6/qtimer.html"
+ },
+ {
+  "names": [
+   "QThread",
+   "QtConcurrent"
+  ],
+  "title": "QThread",
+  "ru": "Поток Qt. Проще всего вынести работу в QtConcurrent::run и ждать через QFutureWatcher. Виджеты и QML трогать только из главного потока.",
+  "en": "Qt thread. The easy way is QtConcurrent::run plus QFutureWatcher. Touch the UI only from the main thread.",
+  "code": "auto f = QtConcurrent::run(heavy);",
+  "header": "<QtConcurrent>",
+  "cost": "",
+  "since": "",
+  "link": "https://doc.qt.io/qt-6/qthread.html"
+ },
+ {
+  "names": [
+   "Q_PROPERTY"
+  ],
+  "title": "Q_PROPERTY",
+  "ru": "Делает поле видимым для QML. Без NOTIFY привязки в QML не обновятся.",
+  "en": "Exposes a field to QML. Without NOTIFY the bindings never update.",
+  "code": "Q_PROPERTY(int count READ count NOTIFY countChanged)",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": "https://doc.qt.io/qt-6/properties.html"
+ },
+ {
+  "names": [
+   "Q_INVOKABLE"
+  ],
+  "title": "Q_INVOKABLE",
+  "ru": "Метод, который можно вызвать из QML.",
+  "en": "A method QML can call.",
+  "code": "Q_INVOKABLE void save();",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": "https://doc.qt.io/qt-6/qobject.html#Q_INVOKABLE"
+ },
+ {
+  "names": [
+   "QString::arg",
+   ".arg("
+  ],
+  "title": "QString::arg",
+  "ru": "Подставляет значения вместо %1, %2. Несколько строк лучше передать одним вызовом.",
+  "en": "Replaces %1, %2 with values.",
+  "code": "QString(\"%1 из %2\").arg(done).arg(total);",
+  "header": "<QString>",
+  "cost": "",
+  "since": "",
+  "link": "https://doc.qt.io/qt-6/qstring.html#arg"
+ },
+ {
+  "names": [
+   "list comprehension",
+   "for x in"
+  ],
+  "title": "Python: list comprehension",
+  "ru": "Список одной строкой вместо цикла с append.",
+  "en": "A list in one line instead of a loop with append.",
+  "code": "[x * 2 for x in data if x > 0]",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": "https://docs.python.org/3/tutorial/datastructures.html"
+ },
+ {
+  "names": [
+   "asyncio",
+   "async def",
+   "await "
+  ],
+  "title": "Python: asyncio",
+  "ru": "Много задач в одном потоке: пока одна ждёт сеть, работают другие.",
+  "en": "Many tasks in one thread: while one waits for the network, the others run.",
+  "code": "async def main():\n    await asyncio.gather(a(), b())",
+  "header": "import asyncio",
+  "cost": "",
+  "since": "3.5",
+  "link": "https://docs.python.org/3/library/asyncio.html"
+ },
+ {
+  "names": [
+   "@dataclass",
+   "dataclass"
+  ],
+  "title": "Python: dataclass",
+  "ru": "Класс для данных: __init__, __repr__ и сравнение пишутся сами.",
+  "en": "A class for data: __init__, __repr__ and comparison are generated.",
+  "code": "@dataclass\nclass Point:\n    x: int\n    y: int",
+  "header": "from dataclasses import dataclass",
+  "cost": "",
+  "since": "3.7",
+  "link": "https://docs.python.org/3/library/dataclasses.html"
+ },
+ {
+  "names": [
+   "with open"
+  ],
+  "title": "Python: with open",
+  "ru": "Открывает файл и закроет его, даже если внутри случилась ошибка.",
+  "en": "Opens a file and closes it even after an error.",
+  "code": "with open(\"a.txt\", encoding=\"utf-8\") as f:\n    text = f.read()",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": "https://docs.python.org/3/reference/compound_stmts.html#with"
+ },
+ {
+  "names": [
+   "defaultdict"
+  ],
+  "title": "Python: defaultdict",
+  "ru": "Словарь, который сам создаёт значение для нового ключа.",
+  "en": "A dictionary that creates a value for a new key.",
+  "code": "groups = defaultdict(list)\ngroups[key].append(item)",
+  "header": "from collections import defaultdict",
+  "cost": "O(1)",
+  "since": "",
+  "link": "https://docs.python.org/3/library/collections.html"
+ },
+ {
+  "names": [
+   "subprocess"
+  ],
+  "title": "Python: subprocess",
+  "ru": "Запуск других программ. Команду лучше передавать списком, а не строкой с shell=True.",
+  "en": "Runs other programs. Pass a list, not a string with shell=True.",
+  "code": "subprocess.run([\"git\", \"pull\"], check=True)",
+  "header": "import subprocess",
+  "cost": "",
+  "since": "",
+  "link": "https://docs.python.org/3/library/subprocess.html"
+ },
+ {
+  "names": [
+   "__name__ == \"__main__\"",
+   "__name__"
+  ],
+  "title": "Python: __main__",
+  "ru": "Код внутри выполнится, только если файл запущен сам, а не подключён через import.",
+  "en": "Runs only when the file is started, not imported.",
+  "code": "if __name__ == \"__main__\":\n    main()",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": "https://docs.python.org/3/library/__main__.html"
+ },
+ {
+  "names": [
+   "git rebase"
+  ],
+  "title": "git rebase",
+  "ru": "Переносит ваши коммиты поверх другой ветки, история становится прямой. Уже отправленные другим коммиты так не трогают.",
+  "en": "Replays your commits on top of another branch. Do not do it to commits others already have.",
+  "code": "git rebase -i HEAD~3",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": "https://git-scm.com/docs/git-rebase"
+ },
+ {
+  "names": [
+   "git reset"
+  ],
+  "title": "git reset",
+  "ru": "Двигает ветку назад. --soft оставит правки в индексе, --hard сотрёт их.",
+  "en": "Moves the branch back. --soft keeps the changes, --hard erases them.",
+  "code": "git reset --soft HEAD~1",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": "https://git-scm.com/docs/git-reset"
+ },
+ {
+  "names": [
+   "git stash"
+  ],
+  "title": "git stash",
+  "ru": "Прячет незаконченные правки в карман и возвращает чистую папку.",
+  "en": "Puts unfinished changes aside.",
+  "code": "git stash -u\ngit stash pop",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": "https://git-scm.com/docs/git-stash"
+ },
+ {
+  "names": [
+   "git cherry-pick"
+  ],
+  "title": "git cherry-pick",
+  "ru": "Копирует один коммит в текущую ветку.",
+  "en": "Copies one commit to the current branch.",
+  "code": "git cherry-pick a1b2c3d",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": "https://git-scm.com/docs/git-cherry-pick"
+ },
+ {
+  "names": [
+   "git bisect"
+  ],
+  "title": "git bisect",
+  "ru": "Ищет коммит, который всё сломал, делением пополам.",
+  "en": "Finds the commit that broke things by halving.",
+  "code": "git bisect start\ngit bisect bad\ngit bisect good v1.0",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": "https://git-scm.com/docs/git-bisect"
+ },
+ {
+  "names": [
+   "git reflog"
+  ],
+  "title": "git reflog",
+  "ru": "Журнал всех движений HEAD. Отсюда достают «потерянные» коммиты.",
+  "en": "History of HEAD moves, the place to find lost commits.",
+  "code": "git reflog\ngit switch -c rescue HEAD@{3}",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": "https://git-scm.com/docs/git-reflog"
+ },
+ {
+  "names": [
+   "chmod"
+  ],
+  "title": "chmod",
+  "ru": "Меняет права на файл. +x разрешит запуск.",
+  "en": "Changes file permissions. +x allows running it.",
+  "code": "chmod +x start.sh",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": ""
+ },
+ {
+  "names": [
+   "systemctl"
+  ],
+  "title": "systemctl",
+  "ru": "Управляет службами systemd: status, restart, enable --now.",
+  "en": "Controls systemd services.",
+  "code": "systemctl --user status pipewire",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": ""
+ },
+ {
+  "names": [
+   "docker compose",
+   "docker-compose"
+  ],
+  "title": "docker compose",
+  "ru": "Поднимает несколько контейнеров по файлу compose.yaml.",
+  "en": "Starts several containers from compose.yaml.",
+  "code": "docker compose up -d\ndocker compose logs -f",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": "https://docs.docker.com/compose/"
+ },
+ {
+  "names": [
+   "grep"
+  ],
+  "title": "grep",
+  "ru": "Ищет строки по образцу. -r по папкам, -n с номерами, -i без учёта регистра.",
+  "en": "Finds lines by a pattern. -r folders, -n numbers, -i ignore case.",
+  "code": "grep -rn \"TODO\" src/",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": ""
+ },
+ {
+  "names": [
+   "segmentation fault",
+   "segfault",
+   "sigsegv",
+   "ошибка сегментирования"
+  ],
+  "title": "Segmentation fault",
+  "ru": "Программа полезла в память, которая ей не принадлежит: нулевой указатель, выход за массив, удалённый объект. Соберите с -fsanitize=address -g, он покажет строку.",
+  "en": "The program touched memory it does not own: null pointer, array overrun, deleted object. Build with -fsanitize=address -g to see the line.",
+  "code": "g++ -g -fsanitize=address main.cpp && ./a.out",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": ""
+ },
+ {
+  "names": [
+   "undefined reference to",
+   "unresolved external symbol",
+   "lnk2019"
+  ],
+  "title": "undefined reference",
+  "ru": "Компоновщик не нашёл тело функции: .cpp не добавлен в сборку, забыта библиотека или функция только объявлена.",
+  "en": "The linker found no body: a .cpp is not in the build, a library is missing, or the function is only declared.",
+  "code": "target_link_libraries(app PRIVATE Qt6::Widgets)",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": ""
+ },
+ {
+  "names": [
+   "undefined reference to `vtable",
+   "undefined reference to vtable",
+   "vtable for"
+  ],
+  "title": "vtable",
+  "ru": "Есть класс с Q_OBJECT, а moc его не обработал, или у виртуального метода нет тела. Включите CMAKE_AUTOMOC и пересоберите начисто.",
+  "en": "A class with Q_OBJECT was not processed by moc, or a virtual method has no body. Enable CMAKE_AUTOMOC and rebuild.",
+  "code": "set(CMAKE_AUTOMOC ON)",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": ""
+ },
+ {
+  "names": [
+   "no such file or directory"
+  ],
+  "title": "No such file or directory",
+  "ru": "Файла нет по этому пути. Проверьте рабочую папку, опечатку и регистр букв: в Linux A и a разные.",
+  "en": "Nothing at this path. Check the working folder, typos and letter case.",
+  "code": "pwd; ls -la",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": ""
+ },
+ {
+  "names": [
+   "permission denied",
+   "отказано в доступе"
+  ],
+  "title": "Permission denied",
+  "ru": "Не хватает прав: файл чужой или не помечен исполняемым.",
+  "en": "Not enough rights: the file belongs to someone else or is not executable.",
+  "code": "ls -l file\nchmod +x file",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": ""
+ },
+ {
+  "names": [
+   "address already in use",
+   "eaddrinuse"
+  ],
+  "title": "Address already in use",
+  "ru": "Порт занят другой программой, часто прошлым запуском этой же.",
+  "en": "The port is taken, often by the previous run of the same program.",
+  "code": "ss -ltnp | grep :8080",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": ""
+ },
+ {
+  "names": [
+   "connection refused",
+   "econnrefused"
+  ],
+  "title": "Connection refused",
+  "ru": "Компьютер ответил, но на этом порту никто не слушает: сервер не запущен или порт другой.",
+  "en": "The host is there but nobody listens on the port.",
+  "code": "ss -ltnp",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": ""
+ },
+ {
+  "names": [
+   "modulenotfounderror",
+   "no module named"
+  ],
+  "title": "ModuleNotFoundError",
+  "ru": "Python не видит пакет: не установлен или активна другая среда.",
+  "en": "Python cannot see the package: not installed or another environment is active.",
+  "code": "python -m pip install имя",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": ""
+ },
+ {
+  "names": [
+   "unicodedecodeerror"
+  ],
+  "title": "UnicodeDecodeError",
+  "ru": "Файл не в UTF-8. Укажите кодировку, для старых русских файлов это обычно cp1251.",
+  "en": "The file is not UTF-8. Give the encoding, old Russian files usually use cp1251.",
+  "code": "open(path, encoding=\"cp1251\")",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": ""
+ },
+ {
+  "names": [
+   "keyerror"
+  ],
+  "title": "KeyError",
+  "ru": "В словаре нет такого ключа. dict.get(ключ) вернёт None вместо ошибки.",
+  "en": "No such key. dict.get(key) returns None instead.",
+  "code": "d.get(\"name\", \"нет\")",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": ""
+ },
+ {
+  "names": [
+   "cors"
+  ],
+  "title": "CORS",
+  "ru": "Браузер не отдал ответ чужого сайта: сервер должен сам разрешить ваш адрес заголовком Access-Control-Allow-Origin.",
+  "en": "The browser hid the answer of another site: the server must allow your origin.",
+  "code": "Access-Control-Allow-Origin: https://site.com",
+  "header": "",
+  "cost": "",
+  "since": "",
+  "link": "https://developer.mozilla.org/docs/Web/HTTP/CORS"
+ }
+]
