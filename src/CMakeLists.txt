@@ -25,7 +25,7 @@ qt_add_qml_module(uwm
 qt_add_shaders(uwm shaders
     PREFIX /
     BASE qml
-    FILES qml/shaders/core.frag qml/shaders/room.frag qml/shaders/glass.frag
+    FILES qml/shaders/core.frag qml/shaders/room.frag
 )
 
 set(ASSETS ${PROJECT_SOURCE_DIR}/assets)
