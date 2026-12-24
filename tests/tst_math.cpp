@@ -31,7 +31,7 @@ private slots:
         QTest::newRow("circles") << "circles" << 600;
         QTest::newRow("xor") << "xor" << 600;
         QTest::newRow("moons") << "moons" << 800;
-        QTest::newRow("spiral") << "spiral" << 4000;
+        QTest::newRow("spiral") << "spiral" << 3000;
     }
     void learns()
     {

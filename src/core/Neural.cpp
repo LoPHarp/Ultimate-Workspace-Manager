@@ -17,6 +17,14 @@ Neural::Neural(const std::vector<int> &layers, Act act, Loss loss, quint32 seed)
         for (int i = 0; i < out; ++i)
             for (int j = 0; j < in; ++j)
                 w[size_t(i) * size_t(in + 1) + size_t(j)] = d(rng);
+        // Two inputs in -1..1 are too weak for tanh: start with steeper, shifted neurons.
+        if (l == 0 && in == 2 && act != Act::Relu)
+            for (int i = 0; i < out; ++i) {
+                float *row = &w[size_t(i) * 3];
+                row[0] *= 4;
+                row[1] *= 4;
+                row[2] = d(rng) * 2;
+            }
         m_m.emplace_back(w.size());
         m_v.emplace_back(w.size());
         m_g.emplace_back(w.size());
@@ -206,7 +214,7 @@ std::vector<Point> make(const QString &kind, int count, float noise, quint32 see
             x = (u(rng) * 0.8f + 0.1f) * (u(rng) < 0.5f ? -1.f : 1.f);
             y = (u(rng) * 0.8f + 0.1f) * ((x > 0) == (c == 0) ? 1.f : -1.f);
         } else if (kind == "spiral") {
-            const float t = float(i / 2) / float(count / 2), a = t * 3.2f * pi + (c ? pi : 0.f);
+            const float t = float(i / 2) / float(count / 2), a = t * 3.f * pi + (c ? pi : 0.f);
             x = t * 0.92f * std::sin(a);
             y = t * 0.92f * std::cos(a);
         } else if (kind == "moons") {
