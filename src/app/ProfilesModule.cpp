@@ -4,10 +4,12 @@
 #include "Paths.h"
 #include "SystemModules.h"
 
+#include <QCoreApplication>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFileInfo>
 #include <QJsonArray>
+#include <QStandardPaths>
 #include <QUrl>
 
 #ifdef Q_OS_UNIX

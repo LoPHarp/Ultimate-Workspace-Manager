@@ -1,5 +1,6 @@
 #include "Desktop.h"
 
+#include <QCursor>
 #include <QClipboard>
 #include <QFile>
 #include <QGuiApplication>

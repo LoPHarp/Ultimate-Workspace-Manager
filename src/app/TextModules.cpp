@@ -4,6 +4,7 @@
 #include "Paths.h"
 #include "TextCleaner.h"
 
+#include <QSaveFile>
 #include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
