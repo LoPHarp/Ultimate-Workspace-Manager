@@ -6,11 +6,11 @@ The machine there has no sound card, no microphone, no Discord and no games, so 
 
 | Part | State | How it is done | Where |
 | --- | --- | --- | --- |
-| Interface, notes, combiner, code hints, neural lab, CipherSort, password store | checked: opens, tests pass | portable Qt | |
-| Global hotkeys | checked over Notepad | `RegisterHotKey` | `src/platform/Hotkeys.cpp` |
-| Text of another program, replacing it | checked over Notepad | `SendInput`: Ctrl+C, Ctrl+V | `Desktop::sendKeys` |
+| Interface, notes, combiner, code hints, neural lab, CipherSort, password store | starts and opens its pages without errors, tests pass; the look of the pages was not reviewed | portable Qt | |
+| Global hotkeys | written. **The automatic try over Notepad failed**: Ctrl+Alt+E left `150*2+7` as it was. Not clear yet whether the program or the script is at fault | `RegisterHotKey` | `src/platform/Hotkeys.cpp` |
+| Text of another program, replacing it | written, same failed try | `SendInput`: Ctrl+C, Ctrl+V | `Desktop::sendKeys` |
 | Git guard, downloads, file pocket | tests pass | portable | `src/core` |
-| Diagnostics | checked | `NtQuerySystemInformation`, `GlobalMemoryStatusEx`, `GetIfTable2` | `src/app/SystemModules.cpp` |
+| Diagnostics | written, the numbers were not compared | `NtQuerySystemInformation`, `GlobalMemoryStatusEx`, `GetIfTable2` | `src/app/SystemModules.cpp` |
 | Smart Kill | list and closing by force: tests pass; closing by WM_CLOSE: written | Toolhelp, `WM_CLOSE`, then `TerminateProcess`. Programs come from the shortcuts of the start menu | `src/core/Processes.cpp` |
 | Sound outputs, volume per program | written | `IMMDeviceEnumerator`, `IPolicyConfig`, `IAudioSessionManager2` | `src/platform/AudioWasapi.cpp` |
 | Microphone presets | written | the preset goes to `uwm-mic.txt` next to `config.txt` of Equalizer APO, `config.txt` gets one line `Include: uwm-mic.txt`. Presets change with the program that listens to the microphone | the same file |
@@ -18,6 +18,8 @@ The machine there has no sound card, no microphone, no Discord and no games, so 
 | Discord status | tests pass with a stand-in for Discord | the pipe `\\.\pipe\discord-ipc-0` | `src/core/DiscordRpc.cpp` |
 | Updates | reading the answer is tested, the button is not | `winget upgrade --all` | `src/core/Updates.cpp` |
 | Text from screen | written | Tesseract must be installed, the picture comes from `QScreen::grabWindow` | `Desktop::screenshot` |
+
+Start here: open the picture `hotkey.png` from the artifact `shots` of the last run, it shows what happened in Notepad.
 
 What Windows does not have:
 

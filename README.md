@@ -89,7 +89,7 @@ On its own the program goes online for two things: currency rates of the Nationa
 
 ## Windows
 
-The program builds for Windows too: every push is compiled there, tested, started and photographed by [a workflow](.github/workflows/windows.yml). Sound goes through WASAPI, the microphone is cleaned by Equalizer APO, hotkeys and Smart Kill use the Windows API. It has not been used on a real Windows desktop yet, [docs/WINDOWS.md](docs/WINDOWS.md) says what was checked and what was not.
+The program builds for Windows too: every push is compiled there, tested, started and photographed by [a workflow](.github/workflows/windows.yml). Sound goes through WASAPI, the microphone is cleaned by Equalizer APO, hotkeys and Smart Kill use the Windows API. Hotkeys over other programs did not pass the automatic try yet. It has not been used on a real Windows desktop yet, [docs/WINDOWS.md](docs/WINDOWS.md) says what was checked and what was not.
 
 ## Licences of the parts
 
