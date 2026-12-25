@@ -35,7 +35,7 @@ Profile Profile::fromJson(const QJsonObject &o)
     p.icon = o["icon"].toString(p.icon);
     p.color = o["color"].toString(p.color);
     p.shape = o["shape"].toInt();
-    p.kill = o["smartKill"].toBool(true);
+    p.kill = o["smartKill"].toBool();
     for (const auto &k : o["keep"].toArray())
         p.keep.append(k.toString());
     for (const auto &i : o["launch"].toArray())

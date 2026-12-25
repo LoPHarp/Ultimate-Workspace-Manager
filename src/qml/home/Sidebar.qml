@@ -6,7 +6,7 @@ Item {
     property string page
     property bool open: App.sidebarOpen
     signal go(string id)
-    width: open ? 226 : 62
+    width: open ? 238 : 62
     Behavior on width { NumberAnimation { duration: Theme.calm; easing.type: Easing.OutCubic } }
 
     Rectangle { anchors.fill: parent; color: Qt.rgba(0.045, 0.05, 0.085, 0.78) }

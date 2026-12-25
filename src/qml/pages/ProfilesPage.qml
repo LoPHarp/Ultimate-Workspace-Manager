@@ -86,19 +86,21 @@ Sheet {
                             TapHandler { onTapped: page.change("color", modelData) }
                         }
                     }
-                    Item { width: 10; height: 1 }
+                }
+                Flow {
+                    width: parent.width; spacing: 12
                     Seg {
                         small: true
                         options: [{ id: 0, ico: "cube", text: Theme.t("Кристалл") }, { id: 1, ico: "globe-hemisphere-west", text: Theme.t("Сфера") }, { id: 2, ico: "star-four", text: Theme.t("Звезда") }]
                         value: page.draft.shape
                         onPicked: id => page.change("shape", id)
                     }
-                }
-                Row {
-                    spacing: 3
+                    Row {
+                    spacing: 1
                     Repeater {
                         model: ["code", "graduation-cap", "game-controller", "briefcase", "film-strip", "music-notes", "paint-brush", "chart-line-up", "moon", "coffee", "rocket-launch", "headset"]
                         IconBtn { required property string modelData; ico: modelData; on: page.draft.icon === modelData; size: 34; onClicked: page.change("icon", modelData) }
+                    }
                     }
                 }
             }
@@ -189,13 +191,13 @@ Sheet {
         width: 330; height: parent.height
         anchors.right: parent.right
         title: "Smart Kill"; ico: "skull"
-        actions: Toggle { checked: page.draft.smartKill !== false; onToggled: page.change("smartKill", checked) }
+        actions: Toggle { checked: !!page.draft.smartKill; onToggled: page.change("smartKill", checked) }
         Item {
             anchors.fill: parent
             Txt {
                 id: sum
-                width: parent.width; wrapMode: Text.Wrap; dim: page.plan.close.length === 0
-                text: page.draft.smartKill === false ? Theme.t("Выключен: при включении профиля программы не закрываются.")
+                width: parent.width; wrapMode: Text.Wrap; dim: !page.draft.smartKill || page.plan.close.length === 0
+                text: !page.draft.smartKill ? Theme.t("Выключен, программы не закрываются. Отметьте, что должно остаться, и включите.")
                     : page.plan.close.length ? Theme.t("Закроет программ: %1, освободит около %2", page.plan.close.length, page.plan.freed) : Theme.t("Закрывать нечего: всё, что запущено, в белом списке.")
             }
             Rows {
@@ -209,7 +211,7 @@ Sheet {
                     required property var modelData
                     readonly property bool dies: page.plan.close.some(c => c.id === modelData.id)
                     width: apps.width; height: modelData.protected ? 36 : 44; radius: 8
-                    color: dies ? Theme.fade(Theme.bad, 0.08) : hov.hovered ? Theme.fade(Theme.text, 0.04) : "transparent"
+                    color: dies && page.draft.smartKill ? Theme.fade(Theme.bad, 0.08) : hov.hovered ? Theme.fade(Theme.text, 0.04) : "transparent"
                     HoverHandler { id: hov }
                     Image { x: 8; source: "image://app/" + encodeURIComponent(appRow.modelData.icon || "application-x-executable"); sourceSize: Qt.size(26, 26); width: 26; height: 26; anchors.verticalCenter: parent.verticalCenter }
                     Column {
@@ -223,7 +225,7 @@ Sheet {
                         Btn {
                             visible: !appRow.modelData.protected
                             small: true
-                            kind: appRow.dies ? "danger" : "normal"
+                            kind: appRow.dies ? page.draft.smartKill ? "danger" : "ghost" : "normal"
                             text: appRow.dies ? Theme.t("Закроется") : Theme.t("Остаётся")
                             hint: appRow.dies ? Theme.t("Нажмите, чтобы добавить в белый список") : Theme.t("Нажмите, чтобы убрать из белого списка")
                             onClicked: {

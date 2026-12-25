@@ -150,11 +150,11 @@ QVariantMap ProfilesModule::plan(const QString &id)
     scan();
     QVariantList close, keep, run;
     qint64 freed = 0;
-    if (p->kill)
-        for (const RunningApp &a : smartkill::victims(m_running, p->keep)) {
-            close.append(appMap(a));
-            freed += a.rss;
-        }
+    // Listed even while Smart Kill is off, so that the list can be checked before it is armed.
+    for (const RunningApp &a : smartkill::victims(m_running, p->keep)) {
+        close.append(appMap(a));
+        freed += a.rss;
+    }
     for (const RunningApp &a : std::as_const(m_running))
         if (!a.isProtected && std::none_of(close.begin(), close.end(), [&a](const QVariant &v) { return v.toMap()["id"] == a.id; }))
             keep.append(appMap(a));

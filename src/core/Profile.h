@@ -25,7 +25,7 @@ struct Profile
     QString icon = "code";
     QString color = "#7d7bff";
     int shape = 0;           // form of the core on the home screen
-    bool kill = true;        // Smart Kill on switch
+    bool kill = false;       // Smart Kill on switch
     QStringList keep;        // white list
     QList<LaunchItem> launch;
     QString sink;            // sound output, empty = leave as is
