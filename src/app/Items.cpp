@@ -3,6 +3,8 @@
 #include "Calculator.h"
 
 #include <QFile>
+#include <QFileIconProvider>
+#include <QFileInfo>
 #include <QIcon>
 #include <QPainter>
 #include <QPainterPath>
@@ -627,7 +629,9 @@ QPixmap AppIcons::requestPixmap(const QString &id, QSize *size, const QSize &req
     // Several names go through "|": the first one that the theme knows.
     QPixmap pix;
     for (const QString &name : QUrl::fromPercentEncoding(id.toUtf8()).split('|', Qt::SkipEmptyParts)) {
-        if (name.startsWith('/') ? QFile::exists(name) : QIcon::hasThemeIcon(name))
+        if (name.endsWith(".exe", Qt::CaseInsensitive)) // Windows keeps the icon inside the program
+            pix = QFileIconProvider().icon(QFileInfo(name)).pixmap(want);
+        else if (name.startsWith('/') ? QFile::exists(name) : QIcon::hasThemeIcon(name))
             pix = (name.startsWith('/') ? QIcon(name) : QIcon::fromTheme(name)).pixmap(want);
         if (!pix.isNull())
             break;
