@@ -137,5 +137,5 @@ Window {
     Flash { mainActive: win.visible && win.active }
     PocketEdge {}
     ScreenCrop { alone: !win.visible }
-    ProfileOsd { mainVisible: win.visible && win.active && win.page === "home" }
+    ProfileOsd { mainVisible: win.visible && win.active }
 }
