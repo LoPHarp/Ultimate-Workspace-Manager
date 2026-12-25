@@ -222,6 +222,11 @@ private:
             m_ready = true;
             m_error.clear();
             run([&] {
+                // A copy of the program that was killed could not take its microphone away.
+                free_(pa_context_get_module_info_list(m_context, [](pa_context *c, const pa_module_info *i, int eol, void *) {
+                    if (!eol && i && i->argument && (strstr(i->argument, kSink) || strstr(i->argument, kSource)))
+                        free_(pa_context_unload_module(c, i->index, nullptr, nullptr));
+                }, nullptr));
                 pa_context_set_subscribe_callback(m_context, [](pa_context *, pa_subscription_event_type_t, uint32_t, void *self) {
                     QMetaObject::invokeMethod(static_cast<AudioPulse *>(self), [a = static_cast<AudioPulse *>(self)] { a->m_refresh.start(); }, Qt::QueuedConnection);
                 }, this);
@@ -276,7 +281,7 @@ private:
                 const QString id = QString::fromUtf8(i->name);
                 s->sinkNames[i->index] = id;
                 s->channels[id] = i->volume.channels;
-                if (id == kSink)
+                if (id.startsWith(kSink))
                     return;
                 const char *form = pa_proplist_gets(i->proplist, PA_PROP_DEVICE_FORM_FACTOR);
                 const QString port = i->active_port ? QString::fromUtf8(i->active_port->name) : QString(), name = QString::fromUtf8(i->description);

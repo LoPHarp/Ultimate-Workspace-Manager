@@ -95,8 +95,8 @@ Sheet {
                         value: page.draft.shape
                         onPicked: id => page.change("shape", id)
                     }
-                    Row {
-                    spacing: 1
+                    Flow {
+                    width: Math.min(parent.width, 12 * 35); spacing: 1
                     Repeater {
                         model: ["code", "graduation-cap", "game-controller", "briefcase", "film-strip", "music-notes", "paint-brush", "chart-line-up", "moon", "coffee", "rocket-launch", "headset"]
                         IconBtn { required property string modelData; ico: modelData; on: page.draft.icon === modelData; size: 34; onClicked: page.change("icon", modelData) }
@@ -121,7 +121,7 @@ Sheet {
                         width: parent.width; spacing: 7
                         Toggle { checked: rowItem.modelData.enabled; onToggled: page.changeItem(rowItem.index, { enabled: checked }) }
                         Pick {
-                            Layout.preferredWidth: 150
+                            Layout.preferredWidth: rowItem.width < 480 ? 136 : 150
                             model: page.kinds; textRole: "text"
                             currentIndex: page.kinds.findIndex(k => k.id === rowItem.modelData.type)
                             onActivated: i => page.changeItem(rowItem.index, { type: page.kinds[i].id })

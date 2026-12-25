@@ -4,7 +4,11 @@ import Uwm.Core
 Item {
     id: side
     property string page
-    property bool open: App.sidebarOpen
+    // In a small window the names step aside, the button below still brings them back.
+    property bool narrow: false
+    property bool forced: false
+    onNarrowChanged: forced = false
+    readonly property bool open: narrow ? forced : App.sidebarOpen
     signal go(string id)
     width: open ? 238 : 62
     Behavior on width { NumberAnimation { duration: Theme.calm; easing.type: Easing.OutCubic } }
@@ -69,7 +73,7 @@ Item {
         Line { pageId: "settings"; label: Theme.t("Настройки"); glyph: "gear" }
         Item {
             width: side.width; height: 36
-            IconBtn { x: 14; ico: "sidebar-simple"; hint: side.open ? Theme.t("Свернуть панель") : Theme.t("Развернуть панель"); onClicked: { side.open = !side.open; App.sidebarOpen = side.open } }
+            IconBtn { x: 14; ico: "sidebar-simple"; hint: side.open ? Theme.t("Свернуть панель") : Theme.t("Развернуть панель"); onClicked: side.narrow ? side.forced = !side.forced : App.sidebarOpen = !App.sidebarOpen }
         }
     }
 }

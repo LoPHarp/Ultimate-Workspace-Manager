@@ -3,13 +3,35 @@
 #include "Paths.h"
 
 #include <QApplication>
+#include <QDir>
 #include <QFontDatabase>
 #include <QIcon>
+#include <QLibraryInfo>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QSurfaceFormat>
+
+#ifdef Q_OS_UNIX
+#include <QSocketNotifier>
+#include <csignal>
+#include <unistd.h>
+
+// Logging out and "kill" must end like the Quit button: servers stopped, clean microphone taken away.
+static int stopPipe[2] = {-1, -1};
+static void quitOnSignals()
+{
+    if (::pipe(stopPipe) != 0)
+        return;
+    auto *n = new QSocketNotifier(stopPipe[0], QSocketNotifier::Read, qApp);
+    QObject::connect(n, &QSocketNotifier::activated, qApp, &QCoreApplication::quit);
+    for (int s : {SIGTERM, SIGINT, SIGHUP})
+        std::signal(s, [](int) { [[maybe_unused]] const ssize_t n = ::write(stopPipe[1], "x", 1); });
+}
+#else
+static void quitOnSignals() {}
+#endif
 
 int main(int argc, char **argv)
 {
@@ -24,6 +46,14 @@ int main(int argc, char **argv)
     // Subpixel smoothing leaves coloured fringes on icons and on translucent windows.
     if (qEnvironmentVariableIsEmpty("QSG_DISTANCEFIELD_ANTIALIASING"))
         qputenv("QSG_DISTANCEFIELD_ANTIALIASING", "gray");
+
+    // With its own copy of Qt the program does not find the theme of Plasma. The portal gives
+    // it the same file dialogs as everywhere else on the desktop.
+    if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORMTHEME") && qEnvironmentVariableIsSet("XDG_CURRENT_DESKTOP")) {
+        const QDir themes(QLibraryInfo::path(QLibraryInfo::PluginsPath) + "/platformthemes");
+        if (themes.exists("libqxdgdesktopportal.so") && !themes.exists("KDEPlasmaPlatformTheme6.so"))
+            qputenv("QT_QPA_PLATFORMTHEME", "xdgdesktopportal");
+    }
 
     QCoreApplication::setOrganizationName("LoPHarp");
     QCoreApplication::setApplicationName("uwm");
@@ -68,6 +98,7 @@ int main(int argc, char **argv)
     QApplication::setFont(font);
 
     QIcon::setFallbackThemeName("hicolor");
+    quitOnSignals();
     App root;
     root.listen();
 

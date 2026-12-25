@@ -104,7 +104,7 @@ Sheet {
                 Column {
                     x: 160; y: 34; width: parent.width - 170; spacing: 5
                     Txt { text: App.neural.digit >= 0 ? Theme.t("Уверенность %1%", Math.round((App.neural.chances[App.neural.digit] || 0) * 100)) : Theme.t("Жду рисунок"); bold: true; size: 18 }
-                    Txt { width: parent.width; wrapMode: Text.Wrap; dim: true; size: 13; text: Theme.t("Сеть 784, 96, 48, 10 нейронов. Обучена этим же движком на 60 000 рукописных цифр, на проверке угадывает 98 из 100. Весит 79 КБ и лежит внутри программы.") }
+                    Txt { width: parent.width; wrapMode: Text.Wrap; dim: true; size: 13; text: Theme.t("Сеть 784, 96, 48, 10 нейронов. Обучена этим же движком на 60 000 рукописных цифр, на проверке угадывает 98 из 100. Весит 79 КБ и лежит внутри программы.") }
                 }
                 Column {
                     y: 176; width: parent.width; spacing: Math.max(3, (parent.height - 176 - 10 * 22) / 10)

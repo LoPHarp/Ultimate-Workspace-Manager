@@ -78,7 +78,7 @@ Sheet {
         visible: App.audio.ready
         x: left.width + 16; width: parent.width - x; height: parent.height
         title: Theme.t("Чистый микрофон"); ico: "waveform"
-        actions: Toggle { checked: App.audio.cleanMic; onToggled: App.audio.setCleanMic(checked) }
+        actions: Toggle { checked: App.audio.cleanMic; onToggled: App.audio.cleanMic = checked }
         Item {
             anchors.fill: parent
             Note {

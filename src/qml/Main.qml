@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls.Basic
 import Uwm.Core
 
 Window {
@@ -9,8 +10,8 @@ Window {
 
     width: App.option("width", 1440)
     height: App.option("height", 900)
-    minimumWidth: 1120
-    minimumHeight: 700
+    minimumWidth: 1100
+    minimumHeight: 680
     title: "Ultimate Workspace Manager"
     color: Theme.bg
     flags: Qt.Window | Qt.FramelessWindowHint
@@ -21,6 +22,7 @@ Window {
     onClosing: close => { if (App.toTray) { close.accepted = false; win.hide() } else App.quit() }
 
     function go(id) {
+        stage.contentY = 0
         if (!opened[id]) {
             const o = Object.assign({}, opened)
             o[id] = true
@@ -57,13 +59,19 @@ Window {
     }
 
     TitleBar { id: bar; width: parent.width; win: win; onSearch: finder.open() }
-    Sidebar { id: side; y: bar.height; height: parent.height - bar.height; page: win.page; onGo: id => win.go(id) }
+    Sidebar { id: side; y: bar.height; height: parent.height - bar.height; narrow: win.width < 1340; page: win.page; onGo: id => win.go(id) }
 
-    Item {
+    // Pages are laid out for a window of 900 points; in a lower one they scroll as a whole.
+    Flickable {
         id: stage
         x: side.width; y: bar.height
         width: parent.width - x; height: parent.height - y
+        contentWidth: width
+        contentHeight: win.page === "home" ? height : Math.max(height, 800)
+        interactive: contentHeight > height
+        boundsBehavior: Flickable.StopAtBounds
         clip: true
+        ScrollBar.vertical: Bar {}
 
         component Slot: Loader {
             property string pageId

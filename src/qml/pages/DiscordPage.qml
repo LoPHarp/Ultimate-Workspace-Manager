@@ -99,8 +99,8 @@ Sheet {
             In { key: "state"; placeholderText: Theme.t("Вторая строка") }
             In { key: "button"; placeholderText: Theme.t("Надпись на кнопке") }
             In { key: "url"; placeholderText: Theme.t("Ссылка кнопки, https://…") }
-            RowLayout {
-                Layout.columnSpan: 2; spacing: 16
+            Flow {
+                Layout.columnSpan: 2; Layout.fillWidth: true; spacing: 14
                 Toggle { text: Theme.t("Таймер"); checked: page.a.timer !== false; onToggled: App.discord.set("timer", checked) }
                 Btn { small: true; text: Theme.t("С нуля"); onClicked: App.discord.restartTimer(0) }
                 Btn { small: true; text: Theme.t("Уже 8 часов"); onClicked: App.discord.restartTimer(8 * 60 + 17) }
