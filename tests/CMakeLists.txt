@@ -3,7 +3,7 @@ function(uwm_test name)
     target_link_libraries(${name} PRIVATE uwm_core Qt6::Test ${ARGN})
     target_compile_definitions(${name} PRIVATE TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data" ASSETS="${CMAKE_SOURCE_DIR}/assets")
     add_test(NAME ${name} COMMAND ${name})
-    set_tests_properties(${name} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    set_tests_properties(${name} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FORCE_STDERR_LOGGING=1")
 endfunction()
 
 uwm_test(tst_text)

@@ -30,9 +30,11 @@ jobs:
       - name: Tests
         run: ctest --test-dir build --output-on-failure
       - name: Collect the folder
+        if: ${{ !cancelled() }}
         shell: pwsh
         run: tools\pack-windows.ps1 build out\WorkspaceManager
       - name: Start it and look
+        if: ${{ !cancelled() }}
         shell: powershell
         run: tools\check-windows.ps1 out\WorkspaceManager out\shots
       - uses: actions/upload-artifact@v4
@@ -42,6 +44,7 @@ jobs:
           path: out/shots
           retention-days: 14
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with:
           name: WorkspaceManager-windows
           path: out/WorkspaceManager

@@ -1,0 +1,5 @@
+* text=auto eol=lf
+tests/data/* -text
+*.ico binary
+*.webp binary
+*.nn binary
