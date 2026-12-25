@@ -19,6 +19,7 @@ function Shot($name) {
 }
 function Keys($k, $ms = 700) { [System.Windows.Forms.SendKeys]::SendWait($k); Start-Sleep -Milliseconds $ms }
 
+if (Get-Command Set-DisplayResolution -ErrorAction SilentlyContinue) { Set-DisplayResolution -Width 1920 -Height 1080 -Force; Start-Sleep 2 }
 $p = Start-Process $exe -PassThru -RedirectStandardError "$Shots\log.txt"
 Start-Sleep 8
 if ($p.HasExited) { Get-Content "$Shots\log.txt"; throw "the program closed by itself, code $($p.ExitCode)" }
