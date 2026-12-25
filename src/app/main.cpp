@@ -6,6 +6,7 @@
 #include <QDir>
 #include <QFontDatabase>
 #include <QIcon>
+#include <QMap>
 #include <QLibraryInfo>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -37,11 +38,18 @@ int main(int argc, char **argv)
 {
     // Wayland gives a program no say in where its windows stand, and half of this one lives
     // on top of others. XWayland does, KWin draws both the same.
+    // These variables are meant only for this program: Qt reads them while it starts, then they
+    // go back, so that programs opened by a profile do not get them.
+    QMap<QByteArray, QByteArray> before;
+    const auto only = [&before](const char *name, const QByteArray &value) {
+        before[name] = qgetenv(name);
+        qputenv(name, value);
+    };
     const QString platform = qEnvironmentVariable("UWM_PLATFORM");
     if (!platform.isEmpty())
-        qputenv("QT_QPA_PLATFORM", platform.toUtf8());
+        only("QT_QPA_PLATFORM", platform.toUtf8());
     else if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM") && qEnvironmentVariableIsSet("WAYLAND_DISPLAY") && qEnvironmentVariableIsSet("DISPLAY"))
-        qputenv("QT_QPA_PLATFORM", "xcb");
+        only("QT_QPA_PLATFORM", "xcb");
 
     // Subpixel smoothing leaves coloured fringes on icons and on translucent windows.
     if (qEnvironmentVariableIsEmpty("QSG_DISTANCEFIELD_ANTIALIASING"))
@@ -49,11 +57,15 @@ int main(int argc, char **argv)
 
     // With its own copy of Qt the program does not find the theme of Plasma. The portal gives
     // it the same file dialogs as everywhere else on the desktop.
-    if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORMTHEME") && qEnvironmentVariableIsSet("XDG_CURRENT_DESKTOP")) {
+    const QByteArray theme = qgetenv("QT_QPA_PLATFORMTHEME");
+    if ((theme.isEmpty() || theme == "kde") && qEnvironmentVariableIsSet("XDG_CURRENT_DESKTOP")) {
         const QDir themes(QLibraryInfo::path(QLibraryInfo::PluginsPath) + "/platformthemes");
         if (themes.exists("libqxdgdesktopportal.so") && !themes.exists("KDEPlasmaPlatformTheme6.so"))
-            qputenv("QT_QPA_PLATFORMTHEME", "xdgdesktopportal");
+            only("QT_QPA_PLATFORMTHEME", "xdgdesktopportal");
     }
+    // start.sh of the portable folder may add its own libraries, see tools/pack-linux.sh.
+    if (qEnvironmentVariableIsSet("UWM_LD_BEFORE"))
+        before["LD_LIBRARY_PATH"] = qgetenv("UWM_LD_BEFORE");
 
     QCoreApplication::setOrganizationName("LoPHarp");
     QCoreApplication::setApplicationName("uwm");
@@ -66,6 +78,12 @@ int main(int argc, char **argv)
     QQuickWindow::setDefaultAlphaBuffer(true);
 
     QApplication app(argc, argv);
+    for (auto it = before.cbegin(); it != before.cend(); ++it) {
+        if (it.value().isEmpty())
+            qunsetenv(it.key().constData());
+        else
+            qputenv(it.key().constData(), it.value());
+    }
     QApplication::setQuitOnLastWindowClosed(false);
     QApplication::setWindowIcon(QIcon(":/images/icon.png"));
 
