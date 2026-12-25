@@ -207,7 +207,12 @@ QString config(const MicSettings &s, const QString &deviceName)
 {
     const auto n = [](double v) { return QString::number(v, 'f', 1); };
     QString t = "# Ultimate Workspace Manager: " + s.name + "\n";
-    t += "Device: " + (deviceName.isEmpty() ? QStringLiteral("Microphone") : deviceName) + "\nStage: capture\n";
+    // Equalizer APO looks for every word of this line in the name of the device, and brackets are not in it.
+    QString device = deviceName;
+    for (const char c : {'(', ')', ';', ','})
+        device.replace(QChar(c), ' ');
+    device = device.simplified();
+    t += "Device: " + (device.isEmpty() ? QStringLiteral("Microphone") : device) + "\nStage: capture\n";
     t += "Preamp: " + n(s.gainDb) + " dB\n";
     int f = 1;
     if (s.lowCutHz > 0)

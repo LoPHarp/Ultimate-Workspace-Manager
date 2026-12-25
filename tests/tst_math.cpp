@@ -126,7 +126,7 @@ private slots:
     }
     void apoConfig()
     {
-        const QString c = eqapo::config(MicSettings::presets()[0], "Микрофон HyperX");
+        const QString c = eqapo::config(MicSettings::presets()[0], "Микрофон (HyperX)");
         QVERIFY(c.contains("Preamp: 8.0 dB") && c.contains("Device: Микрофон HyperX") && c.contains("HPQ Fc 90.0 Hz"));
     }
     void digit()
