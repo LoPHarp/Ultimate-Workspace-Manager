@@ -12,10 +12,10 @@
 
 #include <qt_windows.h>
 #include <initguid.h>
+#include <mmdeviceapi.h>  // the names of properties below need it first
+#include <functiondiscoverykeys_devpkey.h>
 #include <audiopolicy.h>
 #include <endpointvolume.h>
-#include <functiondiscoverykeys_devpkey.h>
-#include <mmdeviceapi.h>
 #include <wrl/client.h>
 
 using Microsoft::WRL::ComPtr;

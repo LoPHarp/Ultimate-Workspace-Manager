@@ -1,19 +1,38 @@
-# Windows: what is ready and what is not
+# Windows: what works and what was checked
 
-The program was written and tested on Linux. The core library, the interface and all settings are portable Qt code. The parts below touch the system directly. A Windows build has not been made yet, so expect small compiler errors on the first try.
+The program is written on Linux. Every push builds it for Windows on GitHub, runs the tests, starts the collected folder and takes pictures of it: [windows.yml](../.github/workflows/windows.yml), [check-windows.ps1](../tools/check-windows.ps1). The finished folder is in the run, under Artifacts.
 
-| Part | State on Windows | What to write | Where |
+The machine there has no sound card, no microphone, no Discord and no games, so "written" below means exactly that: the code compiles, nobody has used it on a real Windows computer yet.
+
+| Part | State | How it is done | Where |
 | --- | --- | --- | --- |
-| Interface, notes, combiner, calculator, code hints, neural lab, CipherSort, password store | portable | nothing | |
-| Git guard, downloads, file pocket | portable | check on a real Windows disk: locked files, long paths | `src/core` |
-| Discord status | written, not tested | the pipe `\\.\pipe\discord-ipc-0` is already in the code | `src/core/DiscordRpc.cpp` |
-| Updates | written, tested on saved output only | `winget upgrade --all` runs from the same button | `src/core/Updates.cpp` |
-| Microphone presets | half | the button "Equalizer APO" copies the preset as a ready `config.txt`: gain, low cut, EQ. Writing the file by itself when Discord or Telegram comes to the front: `GetForegroundWindow` plus a rule from the list | `MicSettings`, `AudioModule::apoConfig` |
-| Sound outputs | none | a class next to `AudioPulse`: `IMMDeviceEnumerator` for the list, `IPolicyConfig` to change the default one, `IAudioSessionManager2` for volume per program | `src/platform/AudioBackend.h` |
-| Global hotkeys | none | a class next to `X11Hotkeys` with `RegisterHotKey` and a native event filter | `src/platform/Hotkeys.cpp` |
-| Text of another program, replacing it | none | `SendInput` for Ctrl+C and Ctrl+V. The rest of the logic is shared | `Desktop::sendKeys` |
-| Smart Kill | none | list: `CreateToolhelp32Snapshot`, polite closing: `WM_CLOSE` to the windows, then `TerminateProcess` | `src/core/Processes.cpp` |
-| Text from screen | half | Tesseract is called the same way, the screenshot goes through `QScreen::grabWindow` | `Desktop::screenshot` |
-| Diagnostics | none | `GetSystemTimes`, `GlobalMemoryStatusEx` | `src/app/SystemModules.cpp` |
+| Interface, notes, combiner, code hints, neural lab, CipherSort, password store | checked: opens, tests pass | portable Qt | |
+| Global hotkeys | checked over Notepad | `RegisterHotKey` | `src/platform/Hotkeys.cpp` |
+| Text of another program, replacing it | checked over Notepad | `SendInput`: Ctrl+C, Ctrl+V | `Desktop::sendKeys` |
+| Git guard, downloads, file pocket | tests pass | portable | `src/core` |
+| Diagnostics | checked | `NtQuerySystemInformation`, `GlobalMemoryStatusEx`, `GetIfTable2` | `src/app/SystemModules.cpp` |
+| Smart Kill | list and closing by force: tests pass; closing by WM_CLOSE: written | Toolhelp, `WM_CLOSE`, then `TerminateProcess`. Programs come from the shortcuts of the start menu | `src/core/Processes.cpp` |
+| Sound outputs, volume per program | written | `IMMDeviceEnumerator`, `IPolicyConfig`, `IAudioSessionManager2` | `src/platform/AudioWasapi.cpp` |
+| Microphone presets | written | the preset goes to `uwm-mic.txt` next to `config.txt` of Equalizer APO, `config.txt` gets one line `Include: uwm-mic.txt`. Presets change with the program that listens to the microphone | the same file |
+| Autostart | written | the `Run` key of the user in the registry | `src/app/App.cpp` |
+| Discord status | tests pass with a stand-in for Discord | the pipe `\\.\pipe\discord-ipc-0` | `src/core/DiscordRpc.cpp` |
+| Updates | reading the answer is tested, the button is not | `winget upgrade --all` | `src/core/Updates.cpp` |
+| Text from screen | written | Tesseract must be installed, the picture comes from `QScreen::grabWindow` | `Desktop::screenshot` |
 
-A module without its system part should only show what it lacks. That has to be checked with the first Windows build.
+What Windows does not have:
+
+- the second microphone "UWM Clean Mic" with its spectrum. A virtual microphone needs a signed driver there, so Equalizer APO does the work;
+- the temperature of the processor: Windows gives it only to drivers of the manufacturers.
+
+## Build it yourself
+
+Visual Studio 2022 (C++), CMake, Ninja, Qt 6.5 or newer with Qt Shader Tools. In the "x64 Native Tools" prompt with `bin` of Qt in `PATH`:
+
+```
+cmake -B build -G Ninja
+cmake --build build
+ctest --test-dir build
+powershell -File tools\pack-windows.ps1 build out\WorkspaceManager
+```
+
+libsodium is downloaded and built by CMake.
