@@ -1,6 +1,8 @@
 file(GLOB APP_SOURCES CONFIGURE_DEPENDS app/*.cpp app/*.h platform/AudioBackend.h platform/Desktop.* platform/Hotkeys.*)
 if(UNIX)
     list(APPEND APP_SOURCES platform/AudioPulse.cpp)
+else()
+    list(APPEND APP_SOURCES platform/AudioNone.cpp)
 endif()
 
 qt_add_executable(uwm ${APP_SOURCES})

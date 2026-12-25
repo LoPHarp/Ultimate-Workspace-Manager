@@ -91,7 +91,7 @@ Item {
                 Column {
                     width: parent.width; spacing: 9
                     Row { spacing: 14; Image { source: "qrc:/images/icon.png"; width: 58; height: 58; mipmap: true } Column { anchors.verticalCenter: parent.verticalCenter; Txt { text: "Ultimate Workspace Manager"; bold: true; size: 16 } Txt { text: Theme.t("Версия %1, автор %2", App.version, App.nick); dim: true; size: 13 } } }
-                    Txt { width: parent.width; wrapMode: Text.Wrap; dim: true; size: 13; text: Theme.t("Настройки и данные лежат в %1. Ничего не отправляется в интернет, кроме того, что вы сами включили: курс валют, поиск подсказок, статус Discord.", App.dataFolder) }
+                    Txt { width: parent.width; wrapMode: Text.Wrap; dim: true; size: 13; text: Theme.t("Настройки и данные лежат в %1. Сама программа выходит в интернет только за курсом валют и списком обновлений. Поиск подсказок и статус Discord включаете вы.", App.dataFolder) }
                     Btn { small: true; ico: "folder-open"; text: Theme.t("Открыть папку данных"); onClicked: App.openPath(App.dataFolder) }
                 }
             }

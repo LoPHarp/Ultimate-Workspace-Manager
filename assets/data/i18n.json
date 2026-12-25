@@ -754,7 +754,7 @@
 "запустить в трее": ["start in the tray", "запустити в треї"],
 "О программе": ["About", "Про програму"],
 "Версия %1, автор %2": ["Version %1, made by %2", "Версія %1, автор %2"],
-"Настройки и данные лежат в %1. Ничего не отправляется в интернет, кроме того, что вы сами включили: курс валют, поиск подсказок, статус Discord.": ["Settings and data are in %1. Nothing goes to the internet except what you turned on yourself: currency rates, search for hints, Discord status.", "Налаштування й дані лежать у %1. Нічого не надсилається в інтернет, крім того, що ви самі ввімкнули: курс валют, пошук підказок, статус Discord."],
+"Настройки и данные лежат в %1. Сама программа выходит в интернет только за курсом валют и списком обновлений. Поиск подсказок и статус Discord включаете вы.": ["Settings and data are in %1. On its own the program goes online only for currency rates and the list of updates. Hint search and Discord status start when you switch them on.", "Налаштування й дані лежать у %1. Сама програма виходить в інтернет лише по курс валют і список оновлень. Пошук підказок і статус Discord вмикаєте ви."],
 "Открыть папку данных": ["Open the data folder", "Відкрити теку даних"],
 "Из буфера": ["From clipboard", "З буфера"],
 "Открыть файл": ["Open a file", "Відкрити файл"],

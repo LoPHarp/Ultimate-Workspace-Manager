@@ -1,0 +1,96 @@
+# Ultimate Workspace Manager
+
+![The deck: sixteen modules wired to the active profile](docs/screens/deck.webp)
+
+One desktop program instead of a dozen small ones. It switches the whole workplace between coding, study and games, keeps a clean copy of the microphone, guards uncommitted work, reads text off the screen and answers from any window by a hotkey.
+
+C++20, Qt 6 Quick, no web view. Linux (KDE Plasma, Wayland and X11). Russian, Ukrainian and English.
+
+## Profiles
+
+| Coding | Study | Gaming |
+| --- | --- | --- |
+| ![](docs/screens/deck.webp) | ![](docs/screens/deck-study.webp) | ![](docs/screens/deck-gaming.webp) |
+
+A profile is a JSON file: what to start, what to close, which sound output and microphone preset to use, what Discord should say. `Ctrl+Alt+1…9` switches it. The colour of the interface and the shape of the core in the middle change with the profile, so one glance tells where you are.
+
+## Modules
+
+| Module | What it does |
+| --- | --- |
+| **Profiles** | Starts programs, folders and local servers. Smart Kill closes everything outside of the profile's own list: it asks politely first, and it never touches system processes. |
+| **Sound and mic** | Outputs, volume per program, and a virtual microphone "UWM Clean Mic": low cut, RNNoise, gate, EQ, compressor, limiter. The preset follows the program that listens. |
+| **Discord status** | Rich Presence with any text, button and timer. |
+| **Notepad on top** | `Ctrl+Alt+Space` puts a translucent note over everything, Esc hides it. |
+| **Code combiner** | Ticked files become one text with a tree on top, ready for a review or a chat. Understands `.gitignore`, can hand the job to your own Python script. |
+| **Clipboard** | Repairs text copied from PDF and terminals, joins the last copies. Keys and passwords never go into the saved history. |
+| **Code hints** | Select `std::lower_bound`, a regular expression, a timestamp, a JWT or a cron line in any program and get a card about it. Works offline. |
+| **Instant math** | Select `150 usd in uah` and the answer replaces it. Units, percents, number systems, graphs. |
+| **Git guard** | No commit for four hours? A copy of the working tree goes to a hidden ref. Branch, index and files stay as they are. |
+| **Downloads** | Sorts by rules, shows the plan first, undoes the last run. |
+| **File pocket** | Drag a file to the edge of the screen, pull it out in another program. |
+| **CipherSort** | Sorts lists line by line and encrypts them. Files open in [CipherSort 3](https://github.com/LoPHarp/CipherSort) and the other way round. |
+| **Text from screen** | Frames a part of the screen, reads it with Tesseract. A trade chat becomes a table of offers with prices, a log becomes a table by level. |
+| **Updates** | dnf, apt, pacman, zypper, flatpak, snap, npm, pipx and winget behind one button. |
+| **Neural lab** | A network written from scratch learns in front of you, another one made with the same engine reads digits. Chat with a local model through Ollama. |
+| **Diagnostics** | Processor, memory, network, disks, a journal of everything the program did. |
+
+| | |
+| --- | --- |
+| ![Clean microphone](docs/screens/audio.webp) | ![Git guard](docs/screens/git.webp) |
+| ![Profiles and Smart Kill](docs/screens/profiles.webp) | ![Neural lab](docs/screens/neural.webp) |
+| ![Trade chat read from the screen](docs/screens/ocr.webp) | ![Instant math](docs/screens/calc.webp) |
+
+All data in the pictures is made up.
+
+## Build
+
+Fedora:
+
+```
+sudo dnf install cmake ninja-build gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtshadertools-devel \
+    libsodium-devel pulseaudio-libs-devel libXtst-devel rnnoise-devel tesseract
+cmake -B build -G Ninja
+cmake --build build
+ctest --test-dir build
+build/src/uwm
+```
+
+Needs Qt 6.5 or newer and libsodium 1.0.19 or newer. RNNoise, Tesseract, Git and the language packs of Tesseract are optional: without them only their own module is limited, and it says so.
+
+`tools/pack-linux.sh build <prefix with Qt> out` makes a folder that runs without installing anything.
+
+## Commands
+
+The running copy listens, so any shortcut of the system or a script can use it:
+
+```
+uwm --profile gaming     uwm --scratchpad     uwm --calc
+uwm --page git           uwm --ocr            uwm --hidden
+```
+
+## How it is built
+
+```
+src/core       logic without a window: calculator, neural net, Git copies, microphone, ciphers
+src/platform   what every system does its own way: sound, global hotkeys, clipboard, screenshots
+src/app        one controller per module, painted items, settings, tray
+src/qml        interface: home, pages, overlays, controls, shaders
+tests          the core and the system layer
+```
+
+- The core on the home screen is a fragment shader: signed distance fields, one pass, no textures. It slows down to 20 frames a second when another window is active and stops when nobody sees it.
+- Global hotkeys go through KGlobalAccel, so they work on Wayland and can be changed in the system settings too.
+- The clean microphone is a PulseAudio null sink with a remapped source. PipeWire speaks the same protocol.
+- Copies of Git guard are commits made with a separate index (`GIT_INDEX_FILE`) and stored in `refs/uwm/wip/<branch>`.
+- Lists are encrypted with Argon2id and XChaCha20-Poly1305 from libsodium. There was no outside audit.
+
+On its own the program goes online for two things: currency rates of the National Bank of Ukraine and the list of updates. The online search for code hints and Discord status start only when switched on.
+
+## Windows
+
+The core and the interface are portable, the system layer is not finished. [docs/WINDOWS.md](docs/WINDOWS.md) lists what is ready and what has to be written.
+
+## Licences of the parts
+
+Qt (LGPL 3), libsodium (ISC), RNNoise (BSD), fonts Russo One, Onest and JetBrains Mono (OFL 1.1), Phosphor icons (MIT). Digits were learned from the MNIST set.
