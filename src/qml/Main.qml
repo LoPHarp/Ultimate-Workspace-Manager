@@ -2,8 +2,132 @@ import QtQuick
 import Uwm.Core
 
 Window {
+    id: win
     property bool startHidden: false
-    visible: true; width: 800; height: 600
+    property string page: "home"
+    property var opened: ({ home: true })
+
+    width: App.option("width", 1440)
+    height: App.option("height", 900)
+    minimumWidth: 1120
+    minimumHeight: 700
+    title: "Ultimate Workspace Manager"
     color: Theme.bg
-    Text { text: Theme.t("Профили"); color: Theme.accentText }
+    flags: Qt.Window | Qt.FramelessWindowHint
+    visible: !startHidden
+
+    onWidthChanged: saveSize.restart()
+    onHeightChanged: saveSize.restart()
+    onClosing: close => { if (App.toTray) { close.accepted = false; win.hide() } else App.quit() }
+
+    function go(id) {
+        if (!opened[id]) {
+            const o = Object.assign({}, opened)
+            o[id] = true
+            opened = o
+        }
+        page = id
+    }
+    function reveal() {
+        win.show()
+        if (win.visibility === Window.Minimized)
+            win.showNormal()
+        App.activate(win)
+    }
+
+    Timer { id: saveSize; interval: 600; onTriggered: if (win.visibility === Window.Windowed) { App.setOption("width", win.width); App.setOption("height", win.height) } }
+
+    Connections {
+        target: App
+        function onOpenPage(p) { win.go(p) }
+        function onShowWindow() { win.reveal() }
+        function onToggleWindow() { win.visible && win.active ? win.hide() : win.reveal() }
+        function onToast(text, level) { toasts.add(text, level) }
+    }
+
+    ShaderEffect {
+        anchors.fill: parent
+        property color accent: Theme.accent
+        property color base: Theme.bg
+        property size size: Qt.size(width, height)
+        property point lamp: win.page === "home" ? Qt.point(0.5 + side.width / win.width / 2, 0.44) : Qt.point(0.86, -0.04)
+        property real power: win.page === "home" ? 1.0 : 0.85
+        Behavior on lamp { PropertyAnimation { duration: Theme.motion ? 700 : 0; easing.type: Easing.InOutCubic } }
+        fragmentShader: "qrc:/shaders/room.frag.qsb"
+    }
+
+    TitleBar { id: bar; width: parent.width; win: win; onSearch: palette.open() }
+    Sidebar { id: side; y: bar.height; height: parent.height - bar.height; page: win.page; onGo: id => win.go(id) }
+
+    Item {
+        id: stage
+        x: side.width; y: bar.height
+        width: parent.width - x; height: parent.height - y
+        clip: true
+
+        component Slot: Loader {
+            property string pageId
+            anchors.fill: parent
+            active: !!win.opened[pageId]
+            visible: opacity > 0
+            enabled: win.page === pageId
+            opacity: win.page === pageId ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: Theme.quick } }
+        }
+        Slot { pageId: "home"; sourceComponent: Home { onGo: id => win.go(id) } }
+        Slot { pageId: "profiles"; sourceComponent: ProfilesPage {} }
+        Slot { pageId: "audio"; sourceComponent: AudioPage { shown: win.page === "audio" && win.visible } }
+        Slot { pageId: "discord"; sourceComponent: DiscordPage {} }
+        Slot { pageId: "scratch"; sourceComponent: ScratchPage {} }
+        Slot { pageId: "combiner"; sourceComponent: CombinerPage {} }
+        Slot { pageId: "clipboard"; sourceComponent: ClipboardPage {} }
+        Slot { pageId: "hud"; sourceComponent: HudPage {} }
+        Slot { pageId: "calc"; sourceComponent: CalcPage {} }
+        Slot { pageId: "git"; sourceComponent: GitPage {} }
+        Slot { pageId: "downloads"; sourceComponent: DownloadsPage {} }
+        Slot { pageId: "pocket"; sourceComponent: PocketPage {} }
+        Slot { pageId: "sort"; sourceComponent: SortPage {} }
+        Slot { pageId: "ocr"; sourceComponent: OcrPage {} }
+        Slot { pageId: "updates"; sourceComponent: UpdatesPage {} }
+        Slot { pageId: "neural"; sourceComponent: NeuralPage { shown: win.page === "neural" && win.visible } }
+        Slot { pageId: "diag"; sourceComponent: DiagPage { shown: win.page === "diag" && win.visible } }
+        Slot { pageId: "settings"; sourceComponent: SettingsPage {} }
+    }
+
+    Rectangle { anchors.fill: parent; color: "transparent"; border.color: Theme.fade(Theme.accent, win.active ? 0.55 : 0.25); visible: win.visibility !== Window.Maximized }
+
+    Toasts { id: toasts; x: stage.x; width: stage.width; anchors.bottom: parent.bottom }
+    Palette { id: palette; onGo: id => win.go(id) }
+
+    Shortcut { sequences: ["Ctrl+K"]; onActivated: palette.open() }
+    Shortcut { sequences: ["Alt+Home"]; onActivated: win.go("home") }
+    Shortcut { sequences: ["Ctrl+,"]; onActivated: win.go("settings") }
+    Shortcut { sequences: ["Ctrl+Q"]; onActivated: App.quit() }
+
+    // The window has no frame of its own, so it brings the edges to grab.
+    Repeater {
+        model: win.visibility === Window.Maximized ? [] : [Qt.LeftEdge, Qt.RightEdge, Qt.TopEdge, Qt.BottomEdge, Qt.LeftEdge | Qt.TopEdge, Qt.RightEdge | Qt.TopEdge, Qt.LeftEdge | Qt.BottomEdge, Qt.RightEdge | Qt.BottomEdge]
+        MouseArea {
+            required property int modelData
+            readonly property bool l: modelData & Qt.LeftEdge
+            readonly property bool r: modelData & Qt.RightEdge
+            readonly property bool t: modelData & Qt.TopEdge
+            readonly property bool b: modelData & Qt.BottomEdge
+            readonly property bool corner: (l || r) && (t || b)
+            readonly property int grip: corner ? 12 : 5
+            x: r ? win.width - grip : l ? 0 : 12
+            y: b ? win.height - grip : t ? 0 : 12
+            width: l || r ? grip : win.width - 24
+            height: t || b ? grip : win.height - 24
+            cursorShape: corner ? ((l && t) || (r && b) ? Qt.SizeFDiagCursor : Qt.SizeBDiagCursor) : l || r ? Qt.SizeHorCursor : Qt.SizeVerCursor
+            onPressed: win.startSystemResize(modelData)
+        }
+    }
+
+    ScratchPad {}
+    HudWindow {}
+    CalcFlash {}
+    PocketEdge {}
+    ScreenCrop {}
+    ProfileOsd { mainVisible: win.visible && win.active && win.page === "home" }
 }

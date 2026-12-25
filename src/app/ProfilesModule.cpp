@@ -235,7 +235,8 @@ void ProfilesModule::switchTo(const QString &id)
     closeVictims(p.kill ? smartkill::victims(m_running, p.keep) : QList<RunningApp>(), [this, p] {
         if (!p.sink.isEmpty()) {
             const int row = addStep("speaker-high", tr_("Звук: %1", p.sink));
-            setStep(row, m_audio->applyOutput(p.sink) ? "ok" : "bad", m_audio->applyOutput(p.sink) ? QString() : tr_("Нет устройства «%1»", p.sink));
+            const bool ok = m_audio->applyOutput(p.sink);
+            setStep(row, ok ? "ok" : "bad", ok ? QString() : tr_("Нет устройства «%1»", p.sink));
         }
         if (!p.micPreset.isEmpty()) {
             m_audio->usePreset(p.micPreset);

@@ -24,6 +24,13 @@ QtObject {
     readonly property color accentSoft: Qt.rgba(accent.r, accent.g, accent.b, 0.14)
     readonly property color accentLine: Qt.rgba(accent.r, accent.g, accent.b, 0.45)
 
+    // companion of the accent: cooler for cold colours, hotter for warm ones
+    readonly property color accent2: {
+        const h = accent.hslHue
+        const to = h > 0.02 && h < 0.2 ? h - 0.075 : h > 0.8 ? h - 0.17 : h - 0.12
+        return Qt.hsla((to + 1) % 1, 1, 0.62, 1)
+    }
+
     readonly property string display: "Russo One"
     readonly property string sans: "Onest"
     readonly property string mono: "JetBrains Mono"
