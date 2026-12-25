@@ -17,7 +17,7 @@
 
 | № | Пункт | Страница | Контроллер | Логика |
 | --- | --- | --- | --- | --- |
-| 1 | Звук и микрофон | `AudioPage.qml` | `AudioModule` | `MicDsp`, `AudioPulse` |
+| 1 | Звук и микрофон | `AudioPage.qml` | `AudioModule` | `MicDsp`, `AudioPulse` (Linux), `AudioWasapi` (Windows) |
 | 2 | Профили и Smart Kill | `ProfilesPage.qml` | `ProfilesModule` | `Profile`, `Processes` |
 | 3 | Сборщик кода | `CombinerPage.qml` | `CombinerModule` в `ProjectModules` | `CodeCombiner`, `scripts/combine.py` |
 | 4 | Буфер обмена | `ClipboardPage.qml` | `ClipboardModule` в `TextModules` | `TextCleaner` |
@@ -51,6 +51,10 @@
 - курс валют: `~/.cache/uwm`.
 
 Переменная `UWM_HOME=/папка` переносит всё это в одно место, так удобно пробовать программу, не трогая свои данные.
+
+## Windows
+
+Всё, что в Windows устроено иначе, лежит в `src/platform` и под `#ifdef Q_OS_WIN` в `Processes.cpp`, `SystemModules.cpp` и `App.cpp`. Что проверено, а что нет, записано в [WINDOWS.md](WINDOWS.md). Сборку делает GitHub после каждой правки кода: вкладка Actions, внизу запуска папка с программой (Artifacts) и снимки экрана.
 
 ## Тесты
 

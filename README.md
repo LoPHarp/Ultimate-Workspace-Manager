@@ -56,7 +56,7 @@ ctest --test-dir build
 build/src/uwm
 ```
 
-Needs Qt 6.5 or newer and libsodium 1.0.19 or newer. RNNoise, Tesseract, Git and the language packs of Tesseract are optional: without them only their own module is limited, and it says so.
+Needs Qt 6.5 or newer. libsodium 1.0.19 or newer is taken from the system, and where it is older CMake builds its own copy. RNNoise, Tesseract, Git and the language packs of Tesseract are optional: without them only their own module is limited, and it says so.
 
 `tools/pack-linux.sh build <prefix with Qt> out` makes a folder that runs without installing anything.
 
@@ -89,7 +89,7 @@ On its own the program goes online for two things: currency rates of the Nationa
 
 ## Windows
 
-The core and the interface are portable, the system layer is not finished. [docs/WINDOWS.md](docs/WINDOWS.md) lists what is ready and what has to be written.
+The program builds for Windows too: every push is compiled there, tested, started and photographed by [a workflow](.github/workflows/windows.yml). Sound goes through WASAPI, the microphone is cleaned by Equalizer APO, hotkeys and Smart Kill use the Windows API. It has not been used on a real Windows desktop yet, [docs/WINDOWS.md](docs/WINDOWS.md) says what was checked and what was not.
 
 ## Licences of the parts
 
