@@ -64,7 +64,7 @@ AutoGit::Status AutoGit::status() const
     const QString snap = QString::fromUtf8(git({"log", "-1", "--format=%ct", r}).out).trimmed();
     if (!snap.isEmpty()) {
         s.lastSnapshot = QDateTime::fromSecsSinceEpoch(snap.toLongLong());
-        s.snapshots = git({"rev-list", "--count", r, "--not", "--branches", "--tags"}).out.trimmed().toInt();
+        s.snapshots = git({"rev-list", "--count", r, "--not", "--exclude=restored/*", "--branches", "--tags"}).out.trimmed().toInt();
     }
     return s;
 }
@@ -136,7 +136,7 @@ QList<AutoGit::Snapshot> AutoGit::list(int limit) const
 {
     QList<Snapshot> out;
     const QString raw = QString::fromUtf8(
-        git({"log", "--first-parent", "-m", "--shortstat", "--format=%x01%H%x09%ct%x09%s", "-n", QString::number(limit), ref(), "--not", "--branches", "--tags"}).out);
+        git({"log", "--first-parent", "-m", "--shortstat", "--format=%x01%H%x09%ct%x09%s", "-n", QString::number(limit), ref(), "--not", "--exclude=restored/*", "--branches", "--tags"}).out);
     for (const QString &chunk : raw.split(QChar(1), Qt::SkipEmptyParts)) {
         Snapshot s;
         const QString head = chunk.section('\n', 0, 0);

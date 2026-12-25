@@ -546,6 +546,8 @@ void CodeColors::highlightBlock(const QString &text)
         setFormat(from, n, f);
     };
     const int n = int(text.size());
+    if (m_mode == "plain")
+        return;
     if (m_mode == "diff") {
         if (text.startsWith("+++") || text.startsWith("---") || text.startsWith("diff ") || text.startsWith("index "))
             paint(0, n, "#9aa3c7", true);
@@ -584,7 +586,7 @@ void CodeColors::highlightBlock(const QString &text)
     static const Re number(R"(\b(?:0x[0-9a-fA-F]+|\d+\.?\d*(?:[eE][+-]?\d+)?)[uUlLfF]*\b)");
     static const Re call(R"(\b[A-Za-z_]\w*(?=\s*\())"), type(R"(\b[A-Z][A-Za-z0-9_]+\b)");
     static const Re pre(R"(^\s*#\s*(?:include|define|if|ifdef|ifndef|endif|else|elif|pragma|undef)\b.*)"), deco(R"(^\s*@\w+)");
-    static const Re string(R"("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`[^`]*`)"), comment(R"((?://|(?:^|\s)#(?!include|define|if|endif|else|pragma|undef|ifdef|ifndef)).*$)");
+    static const Re string(R"("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`[^`]*`)"), comment(R"((?:(?<!:)//|(?:^|\s)#(?!include|define|if|endif|else|pragma|undef|ifdef|ifndef)).*$)");
     const auto each = [&](const Re &re, const char *color, bool bold = false) {
         for (auto it = re.globalMatch(text); it.hasNext();) {
             const auto m = it.next();

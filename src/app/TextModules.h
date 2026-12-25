@@ -34,6 +34,7 @@ public:
     QString backend() const { return m_desktop->clipboardBackend(); }
 
     Q_INVOKABLE QString fullText(int id) const;
+    Q_INVOKABLE QString now() const { return m_desktop->clipboard(); }
     Q_INVOKABLE void copy(int id);
     Q_INVOKABLE void copyText(const QString &text);
     Q_INVOKABLE QString preview(const QString &text, const QVariantMap &options) const;

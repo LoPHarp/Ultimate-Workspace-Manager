@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Dialogs
+import QtCore
 
 // Button that asks for a folder or a file.
 Btn {
@@ -21,15 +22,17 @@ Btn {
     }
     Component {
         id: folderDialog
-        FolderDialog { currentFolder: b.current ? "file://" + b.current : ""; onAccepted: b.chosen(selectedFolder) }
+        FolderDialog { title: b.text; currentFolder: b.current ? "file://" + b.current : ""; onAccepted: b.chosen(selectedFolder) }
     }
     Component {
         id: fileDialog
         FileDialog {
             fileMode: b.save ? FileDialog.SaveFile : FileDialog.OpenFile
-            nameFilters: b.filters
+            title: b.text
+            nameFilters: b.filters.length ? b.filters : [Theme.t("Все файлы") + " (*)"]
             defaultSuffix: b.suffix
-            selectedFile: b.save && b.fileName ? currentFolder + "/" + b.fileName : ""
+            currentFolder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
+            selectedFile: b.save && b.fileName ? StandardPaths.writableLocation(StandardPaths.DocumentsLocation) + "/" + b.fileName : ""
             onAccepted: b.chosen(selectedFile)
         }
     }

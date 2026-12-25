@@ -139,6 +139,7 @@ private slots:
         const QString branch = g.restoreToBranch(one.hash, &error);
         QVERIFY2(!branch.isEmpty(), qPrintable(error));
         QVERIFY(git(d, {"branch", "--list", branch}).contains("restored/"));
+        QCOMPARE(g.list().size(), list.size());  // a copy pulled out stays in the list
         QVERIFY(g.diff("HEAD; rm").isEmpty());
         QVERIFY(g.forget());
         QCOMPARE(g.list().size(), 0);
