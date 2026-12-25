@@ -10,8 +10,6 @@
 #include <QtEndian>
 #include <QtTest>
 
-#include <unistd.h>
-
 class TestSystem : public QObject
 {
     Q_OBJECT
@@ -50,20 +48,34 @@ private slots:
     void realProcess()
     {
         QProcess p;
-        p.start("sleep", {"60"});
+#ifdef Q_OS_WIN
+        const QString name = "ping";
+        p.start(name, {"-n", "60", "127.0.0.1"});
+#else
+        const QString name = "sleep";
+        p.start(name, {"60"});
+#endif
         QVERIFY(p.waitForStarted());
         bool seen = false;
         for (const auto &i : ProcessScanner::scan())
-            seen |= i.pid == p.processId() && i.name == "sleep" && i.parent == getpid();
+            seen |= i.pid == p.processId() && i.name.compare(name, Qt::CaseInsensitive) == 0 && i.parent == QCoreApplication::applicationPid();
         QVERIFY(seen);
         QCOMPARE(smartkill::alive({p.processId()}).size(), 1);
-        smartkill::close({p.processId()});
+        const qint64 pid = p.processId();
+#ifdef Q_OS_WIN
+        smartkill::force({pid});  // a program without a window has nothing to get WM_CLOSE with
+#else
+        smartkill::close({pid});
+#endif
         QVERIFY(p.waitForFinished(3000));
-        QVERIFY(smartkill::alive({p.processId()}).isEmpty());
+        QVERIFY(smartkill::alive({pid}).isEmpty());
     }
 
     void desktopFiles()
     {
+#ifdef Q_OS_WIN
+        QSKIP("Windows has shortcuts instead");
+#endif
         QTemporaryDir tmp;
         QFile f(tmp.filePath("com.valve.Steam.desktop"));
         QVERIFY(f.open(QIODevice::WriteOnly));
@@ -131,7 +143,11 @@ private slots:
         QTemporaryDir tmp;
         qputenv("XDG_RUNTIME_DIR", tmp.path().toUtf8());
         QLocalServer server;
+#ifdef Q_OS_WIN
+        QVERIFY(server.listen("discord-ipc-0"));
+#else
         QVERIFY(server.listen(tmp.filePath("discord-ipc-0")));
+#endif
         QList<QJsonObject> got;
         connect(&server, &QLocalServer::newConnection, this, [&] {
             QLocalSocket *c = server.nextPendingConnection();

@@ -1,0 +1,48 @@
+name: Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [workspace, main]
+    paths: ["src/**", "cmake/**", "tests/**", "assets/**", "scripts/**", "tools/*.ps1", "CMakeLists.txt", ".github/workflows/windows.yml"]
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.*"
+          arch: win64_msvc2022_64
+          modules: qtshadertools
+          cache: true
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Build
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+      - name: Tests
+        run: ctest --test-dir build --output-on-failure
+      - name: Collect the folder
+        shell: pwsh
+        run: tools\pack-windows.ps1 build out\WorkspaceManager
+      - name: Start it and look
+        shell: powershell
+        run: tools\check-windows.ps1 out\WorkspaceManager out\shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: out/shots
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WorkspaceManager-windows
+          path: out/WorkspaceManager
+          retention-days: 30

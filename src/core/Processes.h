@@ -64,7 +64,7 @@ namespace smartkill {
 QList<RunningApp> victims(const QList<RunningApp> &running, const QStringList &keep);
 bool matches(const RunningApp &app, const QString &name);
 
-// SIGTERM. alive() tells who is still there, force() sends SIGKILL.
+// Asks politely (SIGTERM, WM_CLOSE). alive() tells who is still there, force() does not ask.
 void close(const QList<qint64> &pids);
 QList<qint64> alive(const QList<qint64> &pids);
 void force(const QList<qint64> &pids);

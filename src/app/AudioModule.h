@@ -14,6 +14,8 @@ class AudioModule : public Module
     Q_PROPERTY(QVariantList players READ players NOTIFY changed)
     Q_PROPERTY(QVariantList recorders READ recorders NOTIFY changed)
     Q_PROPERTY(bool cleanMic READ cleanMic WRITE setCleanMic NOTIFY changed)
+    // virtual | apo | needs: who cleans the voice, see AudioBackend::CleanWay
+    Q_PROPERTY(QString cleanWay READ cleanWay NOTIFY changed)
     Q_PROPERTY(bool denoiser READ denoiser CONSTANT)
     Q_PROPERTY(QVariantList presets READ presets NOTIFY presetChanged)
     Q_PROPERTY(QString preset READ preset NOTIFY presetChanged)
@@ -37,6 +39,7 @@ public:
     QVariantList recorders() const { return streams(true); }
     bool cleanMic() const { return m_audio->cleanMicRunning(); }
     void setCleanMic(bool on);
+    QString cleanWay() const;
     bool denoiser() const { return MicDsp::hasDenoiser(); }
     QVariantList presets() const;
     QString preset() const { return m_current.id; }

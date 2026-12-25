@@ -19,6 +19,10 @@
 #include <QDBusReply>
 #endif
 
+#ifdef Q_OS_WIN
+#include <qt_windows.h>
+#endif
+
 #ifdef UWM_X11
 #include <X11/Xlib.h>
 #include <X11/extensions/XTest.h>
@@ -127,6 +131,9 @@ void Desktop::selectedText(std::function<void(QString)> done)
 
 QString Desktop::keysBackend()
 {
+#ifdef Q_OS_WIN
+    return "sendinput";
+#endif
 #ifdef UWM_X11
     if (auto *x11 = qGuiApp->nativeInterface<QNativeInterface::QX11Application>()) {
         int a, b, c, d;
@@ -141,6 +148,28 @@ bool Desktop::sendKeys(const QString &combo)
 {
     const QString backend = keysBackend();
     const QStringList parts = combo.toLower().split('+');
+#ifdef Q_OS_WIN
+    QList<INPUT> events;
+    const auto add = [&events](WORD key, bool down) {
+        INPUT i{};
+        i.type = INPUT_KEYBOARD;
+        i.ki.wVk = key;
+        i.ki.dwFlags = down ? 0 : KEYEVENTF_KEYUP;
+        events.append(i);
+    };
+    // The person may still hold the keys of the shortcut: release them first.
+    for (const WORD held : {VK_LCONTROL, VK_RCONTROL, VK_LMENU, VK_RMENU, VK_LSHIFT, VK_RSHIFT, VK_LWIN, VK_RWIN})
+        if (GetAsyncKeyState(held) & 0x8000)
+            add(held, false);
+    QList<WORD> codes;
+    for (const QString &p : parts)
+        codes.append(p == "ctrl" ? WORD(VK_CONTROL) : p == "shift" ? WORD(VK_SHIFT) : p == "alt" ? WORD(VK_MENU) : WORD(p[0].toUpper().unicode()));
+    for (const WORD c : std::as_const(codes))
+        add(c, true);
+    for (auto it = codes.crbegin(); it != codes.crend(); ++it)
+        add(*it, false);
+    return SendInput(UINT(events.size()), events.data(), sizeof(INPUT)) == UINT(events.size());
+#endif
 #ifdef UWM_X11
     if (backend == "xtest") {
         Display *d = qGuiApp->nativeInterface<QNativeInterface::QX11Application>()->display();

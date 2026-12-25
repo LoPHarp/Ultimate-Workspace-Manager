@@ -291,6 +291,16 @@ void AudioModule::removeRule(int row)
     emit presetChanged();
 }
 
+QString AudioModule::cleanWay() const
+{
+    switch (m_audio->cleanWay()) {
+    case AudioBackend::CleanWay::Virtual: return "virtual";
+    case AudioBackend::CleanWay::Apo: return "apo";
+    case AudioBackend::CleanWay::NeedsApo: return "needs";
+    }
+    return {};
+}
+
 QString AudioModule::apoConfig() const
 {
     QString device;

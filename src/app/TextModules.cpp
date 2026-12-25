@@ -2,6 +2,7 @@
 
 #include "CodeCombiner.h"
 #include "Paths.h"
+#include "Shell.h"
 #include "TextCleaner.h"
 
 #include <QSaveFile>
@@ -529,7 +530,7 @@ void HudModule::trigger()
 void HudModule::askScript(const QString &text)
 {
     const QString path = script();
-    const QString python = QStandardPaths::findExecutable("python3");
+    const QString python = shell::python();
     if (path.isEmpty() || python.isEmpty())
         return;
     const int run = ++m_run;
@@ -559,7 +560,7 @@ void HudModule::askScript(const QString &text)
 
 OcrModule::OcrModule(Desktop *desktop, ScratchModule *scratch, QObject *parent) : Module("ocr", parent), m_scratch(scratch), m_desktop(desktop)
 {
-    const QString tesseract = QStandardPaths::findExecutable("tesseract");
+    const QString tesseract = shell::tesseract();
     if (tesseract.isEmpty())
         return;
     auto *p = new QProcess(this);
@@ -693,7 +694,7 @@ void OcrModule::recognize(const QImage &image)
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     env.insert("OMP_THREAD_LIMIT", "1");
     p->setProcessEnvironment(env);
-    p->start("tesseract", {dir->filePath("in.png"), "-", "-l", language(), "--psm", "6"});
+    p->start(shell::tesseract(), {dir->filePath("in.png"), "-", "-l", language(), "--psm", "6"});
 }
 
 void OcrModule::parse(const QString &raw)

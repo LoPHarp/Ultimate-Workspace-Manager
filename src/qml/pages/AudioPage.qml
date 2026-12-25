@@ -78,13 +78,15 @@ Sheet {
         visible: App.audio.ready
         x: left.width + 16; width: parent.width - x; height: parent.height
         title: Theme.t("Чистый микрофон"); ico: "waveform"
-        actions: Toggle { checked: App.audio.cleanMic; onToggled: App.audio.cleanMic = checked }
+        actions: Toggle { enabled: App.audio.cleanWay !== "needs"; checked: App.audio.cleanMic; onToggled: App.audio.cleanMic = checked }
         Item {
             anchors.fill: parent
             Note {
                 id: about
                 width: parent.width
-                text: App.audio.cleanMic ? Theme.t("В Discord, Telegram и браузере выберите микрофон «UWM Clean Mic». Он уже без шума и с нужной громкостью.")
+                text: App.audio.cleanWay === "needs" ? Theme.t("В Windows голос чистит бесплатная программа Equalizer APO. Поставьте её, отметьте в ней свой микрофон, и пресеты начнут работать во всех программах.")
+                    : App.audio.cleanWay === "apo" ? Theme.t("Пресет уходит в Equalizer APO и сразу действует во всех программах. Ваши настройки в config.txt остаются.")
+                    : App.audio.cleanMic ? Theme.t("В Discord, Telegram и браузере выберите микрофон «UWM Clean Mic». Он уже без шума и с нужной громкостью.")
                                          : Theme.t("Включите, и в системе появится второй микрофон, «UWM Clean Mic»: тот же голос, но без вентилятора, клавиатуры и гула.")
             }
             Rectangle {
@@ -105,11 +107,13 @@ Sheet {
                 }
                 Row {
                     anchors.right: parent.right; anchors.rightMargin: 14; y: 8; spacing: 6
-                    visible: App.audio.cleanMic
+                    visible: App.audio.cleanMic && App.audio.cleanWay === "virtual"
                     Lamp { state_: App.audio.meter.open ? "on" : "off"; anchors.verticalCenter: parent.verticalCenter }
                     Txt { text: App.audio.meter.open ? Theme.t("Голос слышно") : Theme.t("Тишина, микрофон закрыт"); size: 13; anchors.verticalCenter: parent.verticalCenter }
                 }
-                Txt { visible: !App.audio.cleanMic; anchors.centerIn: parent; dim: true; text: Theme.t("Здесь будет спектр голоса") }
+                Txt { visible: !App.audio.cleanMic && App.audio.cleanWay === "virtual"; anchors.centerIn: parent; dim: true; text: Theme.t("Здесь будет спектр голоса") }
+                Txt { visible: App.audio.cleanWay === "apo"; anchors.centerIn: parent; dim: true; text: Theme.t("Голос обрабатывает сама Windows, спектра здесь нет") }
+                Btn { visible: App.audio.cleanWay === "needs"; anchors.centerIn: parent; ico: "download-simple"; text: Theme.t("Открыть страницу Equalizer APO"); onClicked: App.openPath("https://sourceforge.net/projects/equalizerapo/") }
             }
             Column {
                 id: knobs

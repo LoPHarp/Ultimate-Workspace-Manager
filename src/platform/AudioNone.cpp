@@ -1,6 +1,6 @@
 #include "AudioBackend.h"
 
-// Systems without a sound layer yet (Windows, see docs/WINDOWS.md): the page opens and says so.
+// Systems without a sound layer yet: the page opens and says so.
 class AudioNone : public AudioBackend
 {
 public:

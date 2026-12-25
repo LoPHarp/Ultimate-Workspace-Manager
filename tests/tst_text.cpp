@@ -230,6 +230,7 @@ private slots:
         QCOMPARE(o[3].price, 15);
         QCOMPARE(o[4].item, "Primed Continuity");
         QCOMPARE(trade::parseChat("[19:45] Kestrel 7: WTS [Condition Overload] 20p").value(0).nick, "Kestrel_7");
+        QCOMPARE(trade::parseChat("[19:45] Kestrel_ 7: WTS [Condition Overload] 20p").value(0).nick, "Kestrel_7");
         QCOMPARE(trade::parseChat("[19:45] WTS: [Condition Overload] 20p").value(0).nick, "");
         const auto s = trade::stats(o);
         QCOMPARE(s[0].item, "Primed Continuity");

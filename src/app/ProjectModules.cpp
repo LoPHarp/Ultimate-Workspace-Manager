@@ -1,6 +1,7 @@
 #include "ProjectModules.h"
 
 #include "Paths.h"
+#include "Shell.h"
 
 #include <QDir>
 #include <QDirIterator>
@@ -289,7 +290,7 @@ void CombinerModule::runScript(const QStringList &files)
             p->deleteLater();
         }
     });
-    p->start("python3", {script(), m_root});
+    p->start(shell::python(), {script(), m_root});
     p->write(files.join('\n').toUtf8() + "\n");
     p->closeWriteChannel();
 }

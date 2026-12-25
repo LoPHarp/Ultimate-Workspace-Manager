@@ -12,6 +12,17 @@
 #include <QSysInfo>
 #include <QThread>
 
+#ifdef Q_OS_WIN
+#include <winsock2.h>
+#include <ws2ipdef.h>
+#include <qt_windows.h>
+#include <iphlpapi.h>
+#include <netioapi.h>
+#include <psapi.h>
+#include <winternl.h>
+#include <QSettings>
+#endif
+
 // ---------------------------------------------------------------- discord
 
 DiscordModule::DiscordModule(QObject *parent) : Module("discord", parent)
@@ -480,11 +491,35 @@ void DiagModule::push(QVariantList &list, double v)
         list.removeFirst();
 }
 
+#ifdef Q_OS_WIN
+// Busy and all ticks: the whole processor first, then every core.
+static QList<std::pair<qulonglong, qulonglong>> windowsTicks()
+{
+    static const auto query = reinterpret_cast<NTSTATUS(NTAPI *)(SYSTEM_INFORMATION_CLASS, PVOID, ULONG, PULONG)>(
+        reinterpret_cast<void *>(GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "NtQuerySystemInformation")));
+    QList<std::pair<qulonglong, qulonglong>> out{{0, 0}};
+    std::vector<SYSTEM_PROCESSOR_PERFORMANCE_INFORMATION> cores(256);
+    ULONG got = 0;
+    if (!query || query(SystemProcessorPerformanceInformation, cores.data(), ULONG(cores.size() * sizeof(cores[0])), &got) != 0)
+        return out;
+    for (size_t i = 0; i < got / sizeof(cores[0]); ++i) {
+        // KernelTime has the idle time inside
+        const qulonglong all = qulonglong(cores[i].KernelTime.QuadPart + cores[i].UserTime.QuadPart), busy = all - qulonglong(cores[i].IdleTime.QuadPart);
+        out.append({busy, all});
+        out[0].first += busy;
+        out[0].second += all;
+    }
+    return out;
+}
+#endif
+
 void DiagModule::sample()
 {
-#ifdef Q_OS_LINUX
     // cpu: share of busy ticks since the last sample
     QList<Ticks> ticks;
+    qulonglong rx = 0, tx = 0;
+    qint64 up = 0;
+#ifdef Q_OS_LINUX
     for (const QByteArray &l : slurp("/proc/stat").split('\n')) {
         if (!l.startsWith("cpu"))
             break;
@@ -498,6 +533,15 @@ void DiagModule::sample()
         }
         ticks.append(t);
     }
+#endif
+#ifdef Q_OS_WIN
+    for (const auto &[busy, all] : windowsTicks()) {
+        Ticks t;
+        t.busy = busy;
+        t.all = all;
+        ticks.append(t);
+    }
+#endif
     QVariantList cores;
     for (qsizetype i = 0; i < ticks.size(); ++i) {
         double v = 0;
@@ -511,6 +555,7 @@ void DiagModule::sample()
     m_ticks = ticks;
     m_cores = cores;
 
+#ifdef Q_OS_LINUX
     QHash<QByteArray, qint64> mem;
     for (const QByteArray &l : slurp("/proc/meminfo").split('\n'))
         if (const auto c = l.indexOf(':'); c > 0)
@@ -520,7 +565,6 @@ void DiagModule::sample()
     m_now["memoryText"] = paths::humanSize(qint64(total) - mem["MemAvailable"]) + " / " + paths::humanSize(qint64(total));
     m_now["swapText"] = mem["SwapTotal"] ? paths::humanSize(mem["SwapTotal"] - mem["SwapFree"]) + " / " + paths::humanSize(mem["SwapTotal"]) : QString();
 
-    qulonglong rx = 0, tx = 0;
     for (const QByteArray &l : slurp("/proc/net/dev").split('\n')) {
         const auto c = l.indexOf(':');
         const QByteArray name = l.left(std::max<qsizetype>(0, c)).trimmed();
@@ -530,6 +574,34 @@ void DiagModule::sample()
         rx += f.value(0).toULongLong();
         tx += f.value(8).toULongLong();
     }
+    double hottest = 0;
+    for (const QFileInfo &z : QDir("/sys/class/thermal").entryInfoList({"thermal_zone*"}, QDir::AllEntries))
+        hottest = std::max(hottest, slurp(z.filePath() + "/temp").trimmed().toDouble() / 1000);
+    m_now["temperature"] = hottest;
+    m_now["load"] = QString::fromUtf8(slurp("/proc/loadavg").split(' ').value(0));
+    up = qint64(slurp("/proc/uptime").split(' ').value(0).toDouble());
+#endif
+#ifdef Q_OS_WIN
+    MEMORYSTATUSEX mem{};
+    mem.dwLength = sizeof(mem);
+    if (GlobalMemoryStatusEx(&mem)) {
+        m_now["memory"] = double(mem.dwMemoryLoad);
+        m_now["memoryText"] = paths::humanSize(qint64(mem.ullTotalPhys - mem.ullAvailPhys)) + " / " + paths::humanSize(qint64(mem.ullTotalPhys));
+    }
+    MIB_IF_TABLE2 *table = nullptr;
+    if (GetIfTable2(&table) == NO_ERROR) {
+        for (ULONG i = 0; i < table->NumEntries; ++i) {
+            const MIB_IF_ROW2 &r = table->Table[i];
+            // Filters and virtual switches repeat the numbers of the real card.
+            if (r.InterfaceAndOperStatusFlags.HardwareInterface && !r.InterfaceAndOperStatusFlags.FilterInterface) {
+                rx += r.InOctets;
+                tx += r.OutOctets;
+            }
+        }
+        FreeMibTable(table);
+    }
+    up = qint64(GetTickCount64() / 1000);
+#endif
     const qint64 at = QDateTime::currentMSecsSinceEpoch();
     if (m_at && at > m_at) {
         const double s = double(at - m_at) / 1000;
@@ -542,14 +614,7 @@ void DiagModule::sample()
     m_tx = tx;
     m_at = at;
 
-    double hottest = 0;
-    for (const QFileInfo &z : QDir("/sys/class/thermal").entryInfoList({"thermal_zone*"}, QDir::AllEntries))
-        hottest = std::max(hottest, slurp(z.filePath() + "/temp").trimmed().toDouble() / 1000);
-    m_now["temperature"] = hottest;
-    const qint64 up = qint64(slurp("/proc/uptime").split(' ').value(0).toDouble());
     m_now["uptime"] = up >= 86400 ? tr_("%1 д %2 ч", up / 86400, up % 86400 / 3600) : up < 3600 ? tr_("%1 мин", up / 60) : tr_("%1 ч %2 мин", up / 3600, up % 3600 / 60);
-    m_now["load"] = QString::fromUtf8(slurp("/proc/loadavg").split(' ').value(0));
-#endif
     push(m_cpu, m_now["cpu"].toDouble());
     push(m_memory, m_now["memory"].toDouble());
     push(m_down, m_now["down"].toDouble());
@@ -566,12 +631,18 @@ QVariantMap DiagModule::system() const
             cpu = QString::fromUtf8(l.mid(l.indexOf(':') + 1)).simplified();
             break;
         }
+#ifdef Q_OS_WIN
+    cpu = QSettings("HKEY_LOCAL_MACHINE\\HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0", QSettings::NativeFormat).value("ProcessorNameString").toString().simplified();
+    const QString desktop = "Windows";
+#else
+    const QString desktop = qEnvironmentVariable("XDG_CURRENT_DESKTOP", "?") + (qEnvironmentVariableIsSet("WAYLAND_DISPLAY") ? ", Wayland" : ", X11");
+#endif
     cpu.remove("(R)").remove("(TM)").remove(" CPU");
     return {{"os", QSysInfo::prettyProductName()},
             {"kernel", QSysInfo::kernelVersion()},
             {"cpu", cpu.isEmpty() ? QSysInfo::currentCpuArchitecture() : cpu},
             {"threads", QThread::idealThreadCount()},
-            {"desktop", qEnvironmentVariable("XDG_CURRENT_DESKTOP", "?") + (qEnvironmentVariableIsSet("WAYLAND_DISPLAY") ? ", Wayland" : ", X11")},
+            {"desktop", desktop},
             {"qt", QString::fromLatin1(qVersion())}};
 }
 
@@ -599,6 +670,18 @@ void DiagModule::readLibraries()
         const QFileInfo f(QString::fromUtf8(l.mid(slash)));
         libs[f.fileName()] = f.size();
     }
+#ifdef Q_OS_WIN
+    std::vector<HMODULE> modules(1024);
+    DWORD bytes = 0;
+    if (EnumProcessModules(GetCurrentProcess(), modules.data(), DWORD(modules.size() * sizeof(HMODULE)), &bytes))
+        for (size_t i = 0; i < std::min<size_t>(modules.size(), bytes / sizeof(HMODULE)); ++i) {
+            wchar_t path[1024];
+            if (const DWORD n = GetModuleFileNameW(modules[i], path, 1024)) {
+                const QFileInfo f(QString::fromWCharArray(path, int(n)));
+                libs[f.fileName()] = f.size();
+            }
+        }
+#endif
     m_libraries.clear();
     for (auto it = libs.cbegin(); it != libs.cend(); ++it)
         m_libraries.append(QVariantMap{{"name", it.key()}, {"size", paths::humanSize(it.value())}});

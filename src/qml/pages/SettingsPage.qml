@@ -18,7 +18,7 @@ Item {
             Item {
                 anchors.fill: parent
                 Note { id: how; width: parent.width; ico: App.hotkeyBackend === "none" ? "warning" : "check-circle"; tint: App.hotkeyBackend === "none" ? Theme.warn : Theme.good
-                    text: App.hotkeyBackend === "kde" ? Theme.t("Работают через KDE, в том числе в Wayland. Их видно и в настройках системы.") : App.hotkeyBackend === "x11" ? Theme.t("Работают через X11.") : Theme.t("Система не дала поставить общие клавиши. Назначьте в её настройках команды вида: uwm --scratchpad") }
+                    text: App.hotkeyBackend === "kde" ? Theme.t("Работают через KDE, в том числе в Wayland. Их видно и в настройках системы.") : App.hotkeyBackend === "x11" ? Theme.t("Работают через X11.") : App.hotkeyBackend === "windows" ? Theme.t("Работают в любой программе, пока Workspace Manager запущен.") : Theme.t("Система не дала поставить общие клавиши. Назначьте в её настройках команды вида: uwm --scratchpad") }
                 Rows {
                     id: keys
                     y: how.height + 12; width: parent.width; height: parent.height - y

@@ -2,6 +2,7 @@
 
 #include "AudioModule.h"
 #include "Paths.h"
+#include "Shell.h"
 #include "SystemModules.h"
 
 #include <QCoreApplication>
@@ -363,13 +364,20 @@ bool ProfilesModule::start(const LaunchItem &item, QString *error)
             p->deleteLater();
             emit serversChanged();
         });
-        p->start("/bin/sh", {"-c", "exec " + target});
+#ifdef Q_OS_UNIX
+        const auto [program, arguments] = shell::line("exec " + target);
+#else
+        const auto [program, arguments] = shell::line(target);
+#endif
+        p->start(program, arguments);
         const bool ok = p->waitForStarted(2000);
         emit serversChanged();
         return ok || (*error = p->errorString(), false);
     }
-    if (item.type == "script")
-        return QProcess::startDetached("/bin/sh", {"-c", target}, cwd) || (*error = tr_("не запустился"), false);
+    if (item.type == "script") {
+        const auto [program, arguments] = shell::line(target);
+        return QProcess::startDetached(program, arguments, cwd) || (*error = tr_("не запустился"), false);
+    }
     QStringList parts = QProcess::splitCommand(target);
     if (parts.isEmpty())
         return false;
@@ -417,7 +425,11 @@ void ProfilesModule::stopServer(int pid)
             ::kill(-pid_t(pid), SIGTERM);  // the whole group: a shell script may have children
         }
 #else
-    Q_UNUSED(pid)
+    for (const Server &s : std::as_const(m_servers))
+        if (pid > 0 && s.process->processId() == pid) {
+            s.process->setProperty("asked", true);
+            QProcess::startDetached("taskkill", {"/PID", QString::number(pid), "/T", "/F"});
+        }
 #endif
 }
 

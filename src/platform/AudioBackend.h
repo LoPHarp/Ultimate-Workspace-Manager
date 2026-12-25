@@ -50,6 +50,9 @@ public:
     virtual void stopCleanMic() = 0;
     virtual bool cleanMicRunning() const = 0;
     virtual void setMic(const MicSettings &settings) = 0;
+    // Virtual: a second microphone of our own. Apo: Equalizer APO does the work on Windows.
+    enum class CleanWay { Virtual, Apo, NeedsApo };
+    virtual CleanWay cleanWay() const { return CleanWay::Virtual; }
 
     struct MicView
     {

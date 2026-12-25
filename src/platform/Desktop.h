@@ -24,7 +24,7 @@ public:
     // Text selected in any program. Tries the primary selection, then Ctrl+C.
     void selectedText(std::function<void(QString)> done);
 
-    // xtest | ydotool | none
+    // xtest | ydotool | sendinput | none
     static QString keysBackend();
     static bool sendKeys(const QString &combo);  // "ctrl+v", "ctrl+c"
 

@@ -25,6 +25,10 @@
 #undef Unsorted
 #endif
 
+#ifdef Q_OS_WIN
+#include <qt_windows.h>
+#endif
+
 #ifdef Q_OS_UNIX
 // One shortcut of KGlobalAccel is a struct with an array of exactly four ints.
 struct KdeKeys
@@ -207,6 +211,72 @@ private:
 };
 #endif
 
+#ifdef Q_OS_WIN
+class WinHotkeys final : public Hotkeys::Impl, public QAbstractNativeEventFilter
+{
+public:
+    explicit WinHotkeys(Hotkeys *owner) : m_owner(owner) { qApp->installNativeEventFilter(this); }
+    ~WinHotkeys() override { qApp->removeNativeEventFilter(this); }
+    QString name() const override { return "windows"; }
+
+    bool set(const QString &id, const QString &, const QKeySequence &keys, QString *error) override
+    {
+        for (auto it = m_ids.begin(); it != m_ids.end();) {
+            if (it.value() == id) {
+                UnregisterHotKey(nullptr, it.key());
+                it = m_ids.erase(it);
+            } else {
+                ++it;
+            }
+        }
+        if (keys.isEmpty())
+            return true;
+        const auto mods = keys[0].keyboardModifiers();
+        const int key = keys[0].key();
+        UINT vk = 0;
+        if (key == Qt::Key_Space)
+            vk = VK_SPACE;
+        else if (key >= Qt::Key_F1 && key <= Qt::Key_F24)
+            vk = VK_F1 + UINT(key - Qt::Key_F1);
+        else if ((key >= Qt::Key_A && key <= Qt::Key_Z) || (key >= Qt::Key_0 && key <= Qt::Key_9))
+            vk = UINT(key);  // the codes are the same
+        else if (key == Qt::Key_Print)
+            vk = VK_SNAPSHOT;
+        else if (key > 0x20 && key < 0x7f)
+            vk = UINT(VkKeyScanW(wchar_t(key)) & 0xff);
+        const UINT flags = (mods & Qt::ControlModifier ? MOD_CONTROL : 0u) | (mods & Qt::AltModifier ? MOD_ALT : 0u) | (mods & Qt::ShiftModifier ? MOD_SHIFT : 0u)
+            | (mods & Qt::MetaModifier ? MOD_WIN : 0u) | MOD_NOREPEAT;
+        const int number = ++m_last;
+        if (!vk || !RegisterHotKey(nullptr, number, flags, vk)) {
+            if (error)
+                *error = tr_("Сочетание %1 уже занято другой программой", keys.toString(QKeySequence::NativeText));
+            return false;
+        }
+        m_ids[number] = id;
+        return true;
+    }
+    void removeAll() override
+    {
+        for (auto it = m_ids.cbegin(); it != m_ids.cend(); ++it)
+            UnregisterHotKey(nullptr, it.key());
+        m_ids.clear();
+    }
+    bool nativeEventFilter(const QByteArray &, void *message, qintptr *) override
+    {
+        const auto *m = static_cast<const MSG *>(message);
+        if (m->message != WM_HOTKEY || !m_ids.contains(int(m->wParam)))
+            return false;
+        emit m_owner->pressed(m_ids[int(m->wParam)]);
+        return true;
+    }
+
+private:
+    Hotkeys *m_owner;
+    QHash<int, QString> m_ids;
+    int m_last = 0;
+};
+#endif
+
 Hotkeys::Hotkeys(QObject *parent) : QObject(parent)
 {
 #ifdef Q_OS_UNIX
@@ -219,7 +289,9 @@ Hotkeys::Hotkeys(QObject *parent) : QObject(parent)
     if (auto *x11 = qGuiApp->nativeInterface<QNativeInterface::QX11Application>(); x11 && x11->display())
         m_impl = std::make_unique<X11Hotkeys>(this, x11->display());
 #endif
-    // Windows: RegisterHotKey, see docs/WINDOWS.md
+#ifdef Q_OS_WIN
+    m_impl = std::make_unique<WinHotkeys>(this);
+#endif
 }
 
 Hotkeys::~Hotkeys()

@@ -1,6 +1,7 @@
 #include "Processes.h"
 
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QRegularExpression>
 #include <QSet>
@@ -10,6 +11,11 @@
 #ifdef Q_OS_UNIX
 #include <csignal>
 #include <unistd.h>
+#endif
+#ifdef Q_OS_WIN
+#include <qt_windows.h>
+#include <psapi.h>
+#include <tlhelp32.h>
 #endif
 
 ProcessScanner::ProcessScanner() = default;
@@ -51,6 +57,22 @@ QList<DesktopApp> ProcessScanner::readDesktopApps(const QStringList &dirsIn)
     }
     QList<DesktopApp> out;
     QSet<QString> seen;
+#ifdef Q_OS_WIN
+    // Shortcuts of the start menu that lead to a program. The rest are manuals and uninstallers.
+    static const QRegularExpression service("uninst|setup|readme|help|manual|\\x{0443}\\x{0434}\\x{0430}\\x{043b}", QRegularExpression::CaseInsensitiveOption);
+    for (const QString &dir : std::as_const(dirs)) {
+        QDirIterator it(dir, {"*.lnk"}, QDir::Files | QDir::System, QDirIterator::Subdirectories);
+        while (it.hasNext()) {
+            it.next();
+            const QString target = it.fileInfo().symLinkTarget(), name = it.fileInfo().completeBaseName();
+            if (!target.endsWith(".exe", Qt::CaseInsensitive) || seen.contains(name) || service.match(name).hasMatch())
+                continue;
+            seen.insert(name);
+            out.append({name, name, QFileInfo(target).completeBaseName(), QDir::toNativeSeparators(target), target});
+        }
+    }
+    return out;
+#endif
     static const QRegularExpression codes(R"(\s*%[a-zA-Z])");
     for (const QString &dir : std::as_const(dirs)) {
         for (const QFileInfo &info : QDir(dir).entryInfoList({"*.desktop"}, QDir::Files)) {
@@ -97,7 +119,11 @@ bool ProcessScanner::isProtected(const QString &binary)
         "plasmashell", "ksmserver", "klipper", "krunner", "kded5", "kded6", "kglobalaccel5", "kglobalacceld", "polkit-kde-authentication-agent-1",
         "gnome-shell", "gnome-session-binary", "mutter", "sddm", "gdm", "lightdm", "pipewire", "pipewire-pulse", "wireplumber", "pulseaudio", "ssh-agent",
         "gpg-agent", "NetworkManager", "nm-applet", "bluetoothd", "at-spi-bus-launcher", "at-spi2-registryd", "startplasma-x11", "startplasma-wayland",
-        "ibus-daemon", "fcitx5", "powerdevil", "org_kde_powerdevil", "uwm"};
+        "ibus-daemon", "fcitx5", "powerdevil", "org_kde_powerdevil", "uwm",
+        // Windows
+        "System", "Registry", "smss", "csrss", "wininit", "winlogon", "services", "lsass", "svchost", "dwm", "explorer", "sihost", "taskhostw", "fontdrvhost",
+        "RuntimeBroker", "ShellExperienceHost", "StartMenuExperienceHost", "SearchHost", "SearchApp", "TextInputHost", "ctfmon", "conhost", "audiodg", "spoolsv",
+        "SecurityHealthSystray", "SecurityHealthService", "MsMpEng", "ApplicationFrameHost", "SystemSettings", "Taskmgr", "cmd", "powershell", "pwsh", "WindowsTerminal"};
     return exact.contains(binary) || binary.startsWith("kwin") || binary.startsWith("xdg-desktop-portal") || binary.startsWith("gvfs")
         || binary.startsWith("kio") || binary.startsWith("kaccess") || binary.startsWith("systemd");
 }
@@ -136,8 +162,38 @@ QList<ProcessInfo> ProcessScanner::scan(const QString &proc)
         p.cgroup = QString::fromUtf8(read("cgroup")).trimmed();
         out.append(p);
     }
+#elif defined(Q_OS_WIN)
+    Q_UNUSED(proc)
+    DWORD session = 0;
+    ProcessIdToSessionId(GetCurrentProcessId(), &session);
+    const HANDLE all = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    PROCESSENTRY32W entry{};
+    entry.dwSize = sizeof(entry);
+    for (BOOL more = all != INVALID_HANDLE_VALUE && Process32FirstW(all, &entry); more; more = Process32NextW(all, &entry)) {
+        ProcessInfo p;
+        p.pid = entry.th32ProcessID;
+        p.parent = entry.th32ParentProcessID;
+        p.name = QString::fromWCharArray(entry.szExeFile);
+        if (p.name.endsWith(".exe", Qt::CaseInsensitive))
+            p.name.chop(4);
+        // Services live in another session: they are not ours to close.
+        DWORD theirs = 0;
+        p.uid = ProcessIdToSessionId(entry.th32ProcessID, &theirs) && theirs == session ? 0 : 1;
+        if (const HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, entry.th32ProcessID)) {
+            wchar_t path[1024];
+            DWORD size = 1024;
+            if (QueryFullProcessImageNameW(h, 0, path, &size))
+                p.exe = QDir::fromNativeSeparators(QString::fromWCharArray(path, int(size)));
+            PROCESS_MEMORY_COUNTERS memory{};
+            if (GetProcessMemoryInfo(h, &memory, sizeof(memory)))
+                p.rss = qint64(memory.WorkingSetSize);
+            CloseHandle(h);
+        }
+        out.append(p);
+    }
+    if (all != INVALID_HANDLE_VALUE)
+        CloseHandle(all);
 #else
-    // Windows: CreateToolhelp32Snapshot belongs here, see docs/WINDOWS.md
     Q_UNUSED(proc)
 #endif
     return out;
@@ -224,6 +280,17 @@ void close(const QList<qint64> &pids)
     for (const qint64 p : pids)
         if (p > 1)
             ::kill(pid_t(p), SIGTERM);
+#elif defined(Q_OS_WIN)
+    // The same as a click on the cross: the program may ask about unsaved work.
+    EnumWindows(
+        [](HWND window, LPARAM list) -> BOOL {
+            DWORD pid = 0;
+            GetWindowThreadProcessId(window, &pid);
+            if (IsWindowVisible(window) && !GetWindow(window, GW_OWNER) && reinterpret_cast<const QList<qint64> *>(list)->contains(qint64(pid)))
+                PostMessageW(window, WM_CLOSE, 0, 0);
+            return TRUE;
+        },
+        reinterpret_cast<LPARAM>(&pids));
 #else
     Q_UNUSED(pids)
 #endif
@@ -241,6 +308,13 @@ QList<qint64> alive(const QList<qint64> &pids)
         if (s.mid(s.lastIndexOf(')') + 2, 1) != "Z")
             out.append(p);
     }
+#elif defined(Q_OS_WIN)
+    for (const qint64 p : pids)
+        if (const HANDLE h = OpenProcess(SYNCHRONIZE, FALSE, DWORD(p))) {
+            if (WaitForSingleObject(h, 0) == WAIT_TIMEOUT)
+                out.append(p);
+            CloseHandle(h);
+        }
 #else
     Q_UNUSED(pids)
 #endif
@@ -253,6 +327,12 @@ void force(const QList<qint64> &pids)
     for (const qint64 p : pids)
         if (p > 1)
             ::kill(pid_t(p), SIGKILL);
+#elif defined(Q_OS_WIN)
+    for (const qint64 p : pids)
+        if (const HANDLE h = OpenProcess(PROCESS_TERMINATE, FALSE, DWORD(p))) {
+            TerminateProcess(h, 1);
+            CloseHandle(h);
+        }
 #else
     Q_UNUSED(pids)
 #endif

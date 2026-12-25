@@ -15,6 +15,7 @@
 #include <QPainter>
 #include <QQuickWindow>
 #include <QScreen>
+#include <QSettings>
 #include <QStandardPaths>
 
 #ifdef UWM_X11
@@ -333,13 +334,31 @@ static QString autostartFile()
     return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/autostart/uwm.desktop";
 }
 
+#ifdef Q_OS_WIN
+static QSettings autostartKey()
+{
+    return QSettings("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run", QSettings::NativeFormat);
+}
+#endif
+
 bool App::autostart() const
 {
+#ifdef Q_OS_WIN
+    return autostartKey().contains("uwm");
+#endif
     return QFile::exists(autostartFile());
 }
 
 void App::setAutostart(bool on)
 {
+#ifdef Q_OS_WIN
+    if (on)
+        autostartKey().setValue("uwm", "\"" + QDir::toNativeSeparators(QCoreApplication::applicationFilePath()) + "\" --hidden");
+    else
+        autostartKey().remove("uwm");
+    emit optionsChanged();
+    return;
+#endif
     if (on) {
         QDir().mkpath(QFileInfo(autostartFile()).path());
         QFile f(autostartFile());

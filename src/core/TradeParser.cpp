@@ -75,7 +75,8 @@ QList<Offer> parseChat(const QString &text)
         // Names have no spaces: where Tesseract sees one, there was an underscore.
         static const Re looseRe(R"(^(?!W[T7][SBT]\b)([\w.\-]+(?: [\w.\-]+){0,2})\s*[:;]\s*)");
         if (const auto m = (base.time.isEmpty() ? nickRe : looseRe).match(rest); m.hasMatch() && m.capturedLength(1) <= 24) {
-            base.nick = m.captured(1).replace(' ', '_');
+            static const Re gap("_? _?");
+            base.nick = m.captured(1).replace(gap, "_");
             rest = rest.mid(m.capturedEnd());
         }
         QList<std::pair<QString, QString>> parts;
