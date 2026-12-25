@@ -157,7 +157,7 @@ Sheet {
                 Txt { text: Theme.t("Подпись в Discord"); dim: true }
                 RowLayout {
                     Layout.fillWidth: true
-                    Field { Layout.fillWidth: true; Layout.minimumWidth: 60; text: (page.draft.discord || {}).details || ""; placeholderText: Theme.t("Первая строка"); onEditingFinished: page.changeIn("discord", "details", text) }
+                    Field { Layout.fillWidth: true; Layout.minimumWidth: 60; text: Theme.t((page.draft.discord || {}).details || ""); placeholderText: Theme.t("Первая строка"); onEditingFinished: page.changeIn("discord", "details", text) }
                     Field { Layout.fillWidth: true; Layout.minimumWidth: 60; text: (page.draft.discord || {}).state || ""; placeholderText: Theme.t("Вторая строка"); onEditingFinished: page.changeIn("discord", "state", text) }
                 }
             }
