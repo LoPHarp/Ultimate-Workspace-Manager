@@ -2,6 +2,7 @@
 
 #include "Calculator.h"
 
+#include <QFile>
 #include <QIcon>
 #include <QPainter>
 #include <QPainterPath>
@@ -623,14 +624,25 @@ void CodeColors::highlightBlock(const QString &text)
 QPixmap AppIcons::requestPixmap(const QString &id, QSize *size, const QSize &requested)
 {
     const QSize want = requested.isValid() ? requested : QSize(64, 64);
-    const QString name = QUrl::fromPercentEncoding(id.toUtf8());
-    QIcon icon = name.startsWith('/') ? QIcon(name) : QIcon::fromTheme(name);
-    if (icon.isNull())
-        icon = QIcon::fromTheme("application-x-executable");
-    QPixmap pix = icon.pixmap(want);
+    // Several names go through "|": the first one that the theme knows.
+    QPixmap pix;
+    for (const QString &name : QUrl::fromPercentEncoding(id.toUtf8()).split('|', Qt::SkipEmptyParts)) {
+        if (name.startsWith('/') ? QFile::exists(name) : QIcon::hasThemeIcon(name))
+            pix = (name.startsWith('/') ? QIcon(name) : QIcon::fromTheme(name)).pixmap(want);
+        if (!pix.isNull())
+            break;
+    }
+    // A program without an icon gets a calm sign of ours instead of the broken picture.
     if (pix.isNull()) {
         pix = QPixmap(want);
         pix.fill(Qt::transparent);
+        QPainter painter(&pix);
+        painter.setRenderHint(QPainter::Antialiasing);
+        QFont font("Phosphor");
+        font.setPixelSize(want.height());
+        painter.setFont(font);
+        painter.setPen(QColor("#9aa3c7"));
+        painter.drawText(pix.rect(), Qt::AlignCenter, QChar(0xe5da)); // app-window
     }
     if (size)
         *size = pix.size();

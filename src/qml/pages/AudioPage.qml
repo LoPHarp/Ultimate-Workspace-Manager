@@ -60,7 +60,7 @@ Sheet {
                     RowLayout {
                         required property var modelData
                         width: parent.width; spacing: 10
-                        Image { source: "image://app/" + encodeURIComponent(modelData.icon || modelData.binary || "audio-x-generic"); sourceSize: Qt.size(24, 24) }
+                        Image { source: "image://app/" + encodeURIComponent([modelData.icon, modelData.binary, "audio-x-generic"].join("|")); sourceSize: Qt.size(24, 24) }
                         Txt { text: modelData.app; Layout.preferredWidth: 120; elide: Text.ElideRight }
                         Slide { Layout.fillWidth: true; from: 0; to: 150; value: modelData.volume; onMoved: App.audio.setStreamVolume(modelData.index, false, Math.round(value)) }
                         Txt { text: modelData.volume + "%"; dim: true; size: 13; Layout.preferredWidth: 40; horizontalAlignment: Text.AlignRight }
@@ -92,15 +92,15 @@ Sheet {
                 y: about.height + 12; width: parent.width; height: Math.max(120, parent.height - y - knobs.height - 16); radius: 9
                 color: "#0b0d17"; border.color: Theme.line; clip: true
                 PlotView {
-                    anchors.fill: parent; anchors.margins: 1
+                    anchors.fill: parent; anchors.margins: 1; anchors.topMargin: 38
                     values: App.audio.meter.after || []
                     second: App.audio.meter.before || []
-                    color: Theme.accentText; secondColor: "#7f88ad"
-                    low: -84; high: -14
+                    color: Theme.accentText; secondColor: "#45c8e0"
+                    low: -84; high: -2
                 }
                 Row {
                     x: 14; y: 10; spacing: 16
-                    Row { spacing: 6; Rectangle { width: 14; height: 3; radius: 1.5; color: "#7f88ad"; anchors.verticalCenter: parent.verticalCenter } Txt { text: Theme.t("до"); dim: true; size: 13 } }
+                    Row { spacing: 6; Rectangle { width: 14; height: 3; radius: 1.5; color: "#45c8e0"; anchors.verticalCenter: parent.verticalCenter } Txt { text: Theme.t("до"); dim: true; size: 13 } }
                     Row { spacing: 6; Rectangle { width: 14; height: 3; radius: 1.5; color: Theme.accentText; anchors.verticalCenter: parent.verticalCenter } Txt { text: Theme.t("после"); size: 13 } }
                 }
                 Row {

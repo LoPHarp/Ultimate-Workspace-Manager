@@ -213,7 +213,7 @@ Sheet {
                     width: apps.width; height: modelData.protected ? 36 : 44; radius: 8
                     color: dies && page.draft.smartKill ? Theme.fade(Theme.bad, 0.08) : hov.hovered ? Theme.fade(Theme.text, 0.04) : "transparent"
                     HoverHandler { id: hov }
-                    Image { x: 8; source: "image://app/" + encodeURIComponent(appRow.modelData.icon || "application-x-executable"); sourceSize: Qt.size(26, 26); width: 26; height: 26; anchors.verticalCenter: parent.verticalCenter }
+                    Image { x: 8; source: "image://app/" + encodeURIComponent((appRow.modelData.icon || "") + "|application-x-executable"); sourceSize: Qt.size(26, 26); width: 26; height: 26; anchors.verticalCenter: parent.verticalCenter }
                     Column {
                         x: 44; anchors.verticalCenter: parent.verticalCenter
                         Txt { text: appRow.modelData.name; width: apps.width - 170; elide: Text.ElideRight; size: 14 }
