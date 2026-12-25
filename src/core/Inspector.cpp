@@ -137,12 +137,13 @@ QVariantList Inspector::reference(const QString &text) const
         }
         if (!score)
             continue;
-        const bool ru = I18n::instance().lang() == "ru";
+        const QString lang = I18n::instance().lang();
+        const auto said = [&](const char *key) { return o[key].isObject() ? o[key][lang].toString() : o[key].toString(); };
         QVariantList rows;
         for (const auto &r : {std::pair{"header", "Подключить"}, std::pair{"cost", "Сложность"}, std::pair{"since", "Появилось"}})
-            if (const QString v = o[r.first].toString(); !v.isEmpty())
+            if (const QString v = said(r.first); !v.isEmpty())
                 rows.append(row(tr_(r.second), v));
-        found.append({score, card("reference", "book-open", o["title"].toString(), o[ru ? "ru" : "en"].toString(), rows, o["code"].toString(),
+        found.append({score, card("reference", "book-open", o["title"].toString(), o[lang].toString(), rows, said("code"),
                                   o["link"].toString())});
     }
     std::stable_sort(found.begin(), found.end(), [](const auto &a, const auto &b) { return a.first > b.first; });

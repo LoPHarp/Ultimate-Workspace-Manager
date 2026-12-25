@@ -1,5 +1,6 @@
 #include "Calculator.h"
 #include "CodeCombiner.h"
+#include "I18n.h"
 #include "Inspector.h"
 #include "TextCleaner.h"
 #include "TradeParser.h"
@@ -11,6 +12,7 @@ class TestText : public QObject
     Q_OBJECT
 
 private slots:
+    void cleanup() { I18n::instance().setLang("ru"); }
     void calculator_data()
     {
         QTest::addColumn<QString>("in");
@@ -77,6 +79,39 @@ private slots:
             QVERIFY2(!r.ok, bad);
             QVERIFY2(!r.error.isEmpty(), bad);
         }
+    }
+
+    void calculatorExamples_data()
+    {
+        QTest::addColumn<QString>("lang");
+        for (const char *l : {"ru", "en", "uk"})
+            QTest::newRow(l) << l;
+    }
+    void calculatorExamples()  // the ones shown on the page must work in each language
+    {
+        QFETCH(QString, lang);
+        auto &i18n = I18n::instance();
+        QVERIFY(i18n.load(QString(ASSETS) + "/data/i18n.json"));
+        i18n.setLang(lang);
+        Calculator c;
+        const QMap<QString, QString> want{{tr_("15% от 2400"), "360"}, {tr_("5 миль в км"), "8.0467 km"}, {tr_("90 мин в ч"), "1.5 h"}, {tr_("255 в hex"), "0xff"}};
+        for (auto it = want.begin(); it != want.end(); ++it) {
+            const CalcResult r = c.eval(it.key());
+            QVERIFY2(r.ok, qPrintable(it.key() + ": " + r.error));
+            QCOMPARE(r.text.toLower(), it.value());
+        }
+    }
+    void graph()
+    {
+        QString error;
+        const QList<double> y = Calculator::curve("x^2 - 4", -2, 2, 5, &error);
+        QVERIFY2(error.isEmpty(), qPrintable(error));
+        QCOMPARE(y, (QList<double>{0, -3, -4, -3, 0}));
+        const QList<double> hole = Calculator::curve("1 / x", -1, 1, 3, &error);
+        QVERIFY(!std::isfinite(hole[1]));
+        QCOMPARE(hole[2], 1.0);
+        Calculator::curve("x +", 0, 1, 2, &error);
+        QVERIFY(!error.isEmpty());
     }
 
     void cleanerPdf()
@@ -199,6 +234,9 @@ private slots:
         QCOMPARE(s[0].minSell, 40);
         QCOMPARE(s[0].maxBuy, 30);
         QCOMPARE(s[0].median, 35);
+        const QStringList note = trade::toNote(o).trimmed().split('\n');
+        QCOMPARE(note.size(), 5);
+        QVERIFY(note[0].contains("VoidRunner") && note[0].contains("Primed Continuity") && note[0].contains("40"));
     }
     void tradeLog()
     {

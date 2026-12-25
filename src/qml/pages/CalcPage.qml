@@ -96,7 +96,7 @@ Sheet {
         Flow {
             width: parent.width; spacing: 6
             Repeater {
-                model: ["150 usd in uah", "15% от 2400", "2400 + 20%", "72 kg to lb", "180 cm to ft", "5 миль в км", "36.6 c to f", "1.5 gb to mb", "100 mbit/s in mb/s", "0xff + 0b1010", "255 в hex", "sqrt(2) * 10^3", "90 мин в ч", "2^64"]
+                model: ["150 usd in uah", Theme.t("15% от 2400"), "2400 + 20%", "72 kg to lb", "180 cm to ft", Theme.t("5 миль в км"), "36.6 c to f", "1.5 gb to mb", "100 mbit/s in mb/s", "0xff + 0b1010", Theme.t("255 в hex"), "sqrt(2) * 10^3", Theme.t("90 мин в ч"), "2^64"]
                 Btn { required property string modelData; small: true; mono: true; text: modelData; onClicked: input.text = modelData }
             }
         }

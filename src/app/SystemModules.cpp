@@ -175,7 +175,7 @@ void DiscordModule::applyProfile(const Profile &p)
     if (p.discordDetails.isEmpty())
         return;
     QVariantMap a = activity();
-    a["details"] = p.discordDetails;
+    a["details"] = tr_(p.discordDetails.toUtf8());
     a["state"] = p.discordState;
     remember("discord.activity", a);
     m_start = QDateTime::currentSecsSinceEpoch();

@@ -31,13 +31,13 @@ QList<DownloadRule> DownloadsSorter::defaultRules()
 {
     const auto split = [](const char *s) { return QString::fromLatin1(s).split(' '); };
     return {
-        {"Материалы", "file-pdf", split("pdf djvu epub fb2 doc docx odt ppt pptx xls xlsx ods csv txt md rtf"), "Материалы"},
-        {"Установщики", "package", split("exe msi deb rpm appimage flatpakref apk dmg iso run"), "Установщики"},
-        {"Архивы", "file-zip", split("zip rar 7z tar gz xz zst bz2 tgz"), "Архивы"},
-        {"Картинки", "image", split("png jpg jpeg webp gif svg avif heic bmp psd"), "Картинки"},
-        {"Видео", "film-strip", split("mp4 mkv webm mov avi m4v"), "Видео"},
-        {"Музыка", "music-notes", split("mp3 flac ogg wav m4a opus"), "Музыка"},
-        {"Код и данные", "file-code", split("json xml yaml yml sql py js ts cpp h hpp c java ino bin hex"), "Код"},
+        {"Материалы", "file-pdf", split("pdf djvu epub fb2 doc docx odt ppt pptx xls xlsx ods csv txt md rtf"), tr_("Материалы")},
+        {"Установщики", "package", split("exe msi deb rpm appimage flatpakref apk dmg iso run"), tr_("Установщики")},
+        {"Архивы", "file-zip", split("zip rar 7z tar gz xz zst bz2 tgz"), tr_("Архивы")},
+        {"Картинки", "image", split("png jpg jpeg webp gif svg avif heic bmp psd"), tr_("Картинки")},
+        {"Видео", "film-strip", split("mp4 mkv webm mov avi m4v"), tr_("Видео")},
+        {"Музыка", "music-notes", split("mp3 flac ogg wav m4a opus"), tr_("Музыка")},
+        {"Код и данные", "file-code", split("json xml yaml yml sql py js ts cpp h hpp c java ino bin hex"), tr_("Код")},
     };
 }
 

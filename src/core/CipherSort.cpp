@@ -70,7 +70,7 @@ QString render(const QList<Group> &groups, bool headers)
     for (qsizetype i = 0; i < groups.size(); ++i) {
         const Group &g = groups[i];
         if (headers && (g.duplicates || !g.key.isEmpty()))
-            s += g.duplicates ? QStringLiteral("======= [ ДУБЛИКАТЫ ] =======\n") : "======= [\"" + g.key + "\"] =======\n";
+            s += g.duplicates ? tr_("======= [ ДУБЛИКАТЫ ] =======\n") : "======= [\"" + g.key + "\"] =======\n";
         s += g.lines.join('\n') + "\n";
         if (headers && i + 1 < groups.size())
             s += "\n";

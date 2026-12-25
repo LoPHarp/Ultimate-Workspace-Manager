@@ -163,7 +163,7 @@ int DownloadsModule::run(bool byTimer)
         QStringList names;
         for (const DownloadMove &m : done)
             names.append(QFileInfo(m.to).fileName());
-        say(Journal::Good, done.size() == 1 ? tr_("%1: в папку «%2»", names[0], done[0].rule) : tr_("Разложено файлов: %1", done.size()));
+        say(Journal::Good, done.size() == 1 ? tr_("%1: в папку «%2»", names[0], QFileInfo(done[0].to).dir().dirName()) : tr_("Разложено файлов: %1", done.size()));
     }
     refresh();
     return int(done.size());

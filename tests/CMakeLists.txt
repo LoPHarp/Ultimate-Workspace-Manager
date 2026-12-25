@@ -11,3 +11,9 @@ uwm_test(tst_files)
 uwm_test(tst_crypto)
 uwm_test(tst_system)
 uwm_test(tst_math)
+
+# Every text of the interface has its English and Ukrainian version.
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_FOUND)
+    add_test(NAME translations COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/i18n.py)
+endif()
