@@ -24,6 +24,9 @@ public:
 
     CalcResult eval(const QString &input, const QDate &today = QDate::currentDate()) const;
 
+    // y for n values of x between from and to; nan where the function has no value.
+    static QList<double> curve(const QString &expression, double from, double to, int n, QString *error = nullptr);
+
     static QString currencyCode(const QString &word);
     static QString formatNumber(double value);
 

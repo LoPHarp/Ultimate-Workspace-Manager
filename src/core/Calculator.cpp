@@ -21,7 +21,7 @@ struct ParseError
 class Parser
 {
 public:
-    explicit Parser(const QString &text) : s(text) {}
+    explicit Parser(const QString &text, std::optional<double> x = {}) : s(text), m_x(x) {}
 
     double run()
     {
@@ -247,6 +247,8 @@ private:
             return std::numbers::pi;
         if (name == "e")
             return std::numbers::e;
+        if (m_x && (name == "x" || name == "х"))
+            return *m_x;
         if (!eat("("))
             throw ParseError{tr_("Не понимаю «%1»", s.mid(at, 16))};
         QList<double> a{bitOr()};
@@ -278,6 +280,7 @@ private:
     }
 
     QString s;
+    std::optional<double> m_x;
     qsizetype i = 0;
     int ops = 0;
 };
@@ -417,6 +420,31 @@ void Calculator::setRates(const QHash<QString, double> &uahPerUnit, const QDate 
         m_rates["UAH"] = 1.0;
     m_date = date;
     m_source = source;
+}
+
+QList<double> Calculator::curve(const QString &expression, double from, double to, int n, QString *error)
+{
+    static const Re left(R"(^\s*(?:y|f\s*\(\s*x\s*\))\s*=)", kNoCase);
+    const QString text = normalizeNumbers(QString(expression).remove(left));
+    QList<double> out;
+    out.reserve(n);
+    QString problem;
+    bool any = false;
+    for (int i = 0; i < n; ++i) {
+        double y = std::nan("");
+        try {
+            y = Parser(text, from + (to - from) * i / (n - 1)).run();
+            any = true;
+        } catch (const ParseError &e) {
+            problem = e.what;  // a division by zero in one point is a gap, not a mistake
+            if (i == 8 && !any)
+                break;
+        }
+        out.append(std::isfinite(y) ? y : std::nan(""));
+    }
+    if (error)
+        *error = any ? QString() : problem;
+    return any ? out : QList<double>();
 }
 
 QString Calculator::currencyCode(const QString &word)

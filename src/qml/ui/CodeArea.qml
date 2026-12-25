@@ -25,7 +25,7 @@ Rectangle {
         anchors.margins: 1
         clip: true
         ScrollBar.vertical: Bar { x: scroll.width - width; height: scroll.height }
-        ScrollBar.horizontal: Bar { y: scroll.height - height; width: scroll.width }
+        ScrollBar.horizontal: Bar { y: scroll.height - height; width: scroll.width; policy: area.wrap ? ScrollBar.AlwaysOff : ScrollBar.AsNeeded }
         contentWidth: area.wrap ? availableWidth : -1
         TextArea {
             id: edit

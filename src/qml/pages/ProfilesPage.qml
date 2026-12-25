@@ -121,7 +121,7 @@ Sheet {
                         width: parent.width; spacing: 7
                         Toggle { checked: rowItem.modelData.enabled; onToggled: page.changeItem(rowItem.index, { enabled: checked }) }
                         Pick {
-                            Layout.preferredWidth: 132
+                            Layout.preferredWidth: 150
                             model: page.kinds; textRole: "text"
                             currentIndex: page.kinds.findIndex(k => k.id === rowItem.modelData.type)
                             onActivated: i => page.changeItem(rowItem.index, { type: page.kinds[i].id })

@@ -21,6 +21,10 @@ int main(int argc, char **argv)
     else if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM") && qEnvironmentVariableIsSet("WAYLAND_DISPLAY") && qEnvironmentVariableIsSet("DISPLAY"))
         qputenv("QT_QPA_PLATFORM", "xcb");
 
+    // Subpixel smoothing leaves coloured fringes on icons and on translucent windows.
+    if (qEnvironmentVariableIsEmpty("QSG_DISTANCEFIELD_ANTIALIASING"))
+        qputenv("QSG_DISTANCEFIELD_ANTIALIASING", "gray");
+
     QCoreApplication::setOrganizationName("LoPHarp");
     QCoreApplication::setApplicationName("uwm");
     QCoreApplication::setApplicationVersion(UWM_VERSION);

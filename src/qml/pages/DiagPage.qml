@@ -54,17 +54,39 @@ Sheet {
             }
         }
         Panel {
-            width: parent.width; height: parent.height - 2 * (176 + 14); title: Theme.t("Диски"); ico: "hard-drives"
-            Rows {
-                id: disks
-                anchors.fill: parent; spacing: 10
-                model: App.diag.disks
-                delegate: Item {
-                    required property var modelData
-                    width: disks.width - 10; height: 44
-                    Txt { text: modelData.path; bold: true; mono: true; size: 13 }
-                    Txt { anchors.right: parent.right; text: Theme.t("свободно %1 из %2", modelData.free, modelData.total) + ", " + modelData.type; dim: true; size: 13 }
-                    Rectangle { y: 27; width: parent.width; height: 8; radius: 4; color: "#1a1d2e"; Rectangle { width: parent.width * modelData.used / 100; height: 8; radius: 4; color: modelData.used > 90 ? Theme.bad : modelData.used > 75 ? Theme.warn : Theme.accent } }
+            id: diskPanel
+            width: parent.width; title: Theme.t("Диски"); ico: "hard-drives"
+            Column {
+                width: parent.width; spacing: 8
+                Repeater {
+                    model: App.diag.disks.slice(0, 3)
+                    Item {
+                        required property var modelData
+                        width: parent.width; height: 36
+                        Txt { text: modelData.path; bold: true; mono: true; size: 13 }
+                        Txt { anchors.right: parent.right; text: Theme.t("свободно %1 из %2", modelData.free, modelData.total) + ", " + modelData.type; dim: true; size: 13 }
+                        Rectangle { y: 25; width: parent.width; height: 8; radius: 4; color: "#1a1d2e"; Rectangle { width: Math.max(8, parent.width * modelData.used / 100); height: 8; radius: 4; color: modelData.used > 90 ? Theme.bad : modelData.used > 75 ? Theme.warn : Theme.accent } }
+                    }
+                }
+            }
+        }
+        Panel {
+            width: parent.width; height: left.height - y; title: Theme.t("Журнал"); ico: "scroll"
+            actions: Btn { small: true; kind: "ghost"; ico: "broom"; text: Theme.t("Очистить"); enabled: Journal.entries.length > 0; onClicked: Journal.clear() }
+            Item {
+                anchors.fill: parent
+                Txt { visible: !Journal.entries.length; text: Theme.t("Всё, что сделает программа, запишется сюда."); dim: true }
+                Rows {
+                    id: diary
+                    anchors.fill: parent
+                    model: Journal.entries
+                    delegate: Item {
+                        required property var modelData
+                        width: diary.width; height: 28
+                        Icon { name: (App.modules.find(m => m.id === modelData.module) || { icon: "circuitry" }).icon; size: 16; color: Theme.level(modelData.level); anchors.verticalCenter: parent.verticalCenter }
+                        Txt { x: 28; text: modelData.text; size: 13; width: parent.width - 130; elide: Text.ElideRight; height: parent.height }
+                        Txt { anchors.right: parent.right; text: App.clock(modelData.at); dim: true; size: 12; height: parent.height }
+                    }
                 }
             }
         }
@@ -91,7 +113,7 @@ Sheet {
             model: App.diag.libraries
             delegate: Item {
                 required property var modelData
-                width: libs.width - 10; height: 25
+                width: libs.width; height: 25
                 Txt { text: modelData.name; mono: true; size: 12; width: parent.width - 80; elide: Text.ElideRight; height: parent.height }
                 Txt { anchors.right: parent.right; text: modelData.size; dim: true; size: 12; height: parent.height }
             }

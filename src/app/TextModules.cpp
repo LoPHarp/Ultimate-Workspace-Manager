@@ -689,6 +689,10 @@ void OcrModule::recognize(const QImage &image)
         say(m_text.isEmpty() ? Journal::Warn : Journal::Good,
             m_text.isEmpty() ? tr_("В этой части экрана текста не нашлось") : m_kind == "chat" ? tr_("С экрана прочитано предложений: %1", m_offers.size()) : tr_("С экрана прочитано строк: %1", m_text.count('\n') + 1));
     });
+    // Its own threads only get in each other's way on small pictures.
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    env.insert("OMP_THREAD_LIMIT", "1");
+    p->setProcessEnvironment(env);
     p->start("tesseract", {dir->filePath("in.png"), "-", "-l", language(), "--psm", "6"});
 }
 
@@ -738,5 +742,5 @@ QString OcrModule::csv() const
 void OcrModule::saveToScratch()
 {
     const QString title = tr_("С экрана, %1", QDateTime::currentDateTime().toString("dd.MM HH:mm"));
-    m_scratch->append(m_kind == "chat" ? trade::toMarkdown(m_offers) : m_text, title);
+    m_scratch->append(m_kind == "chat" ? trade::toNote(m_offers) : m_text, title);
 }

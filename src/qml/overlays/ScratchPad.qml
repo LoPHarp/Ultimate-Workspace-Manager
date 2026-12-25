@@ -12,7 +12,9 @@ Window {
     title: Theme.t("Блокнот")
 
     function toggle() {
-        if (visible && active) { hideAway(); return }
+        if (visible && active) hideAway(); else reveal()
+    }
+    function reveal() {
         if (!visible) {
             const s = App.screenAtCursor()
             x = s.x + (s.width - width) / 2
@@ -26,7 +28,7 @@ Window {
         edit.editor.cursorPosition = edit.editor.length
     }
     function hideAway() { App.scratch.flush(); App.setOption("scratchW", width); App.setOption("scratchH", height); hide() }
-    Connections { target: App; function onToggleScratch() { pad.toggle() } }
+    Connections { target: App; function onToggleScratch() { pad.toggle() } function onShowScratch() { pad.reveal() } }
     ParallelAnimation { id: come; NumberAnimation { target: box; property: "opacity"; to: 1; duration: Theme.quick } NumberAnimation { target: box; property: "scale"; to: 1; duration: Theme.calm; easing.type: Easing.OutCubic } }
 
     Rectangle {

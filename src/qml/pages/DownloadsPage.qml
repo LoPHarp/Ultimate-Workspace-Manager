@@ -92,6 +92,7 @@ Sheet {
         x: planned.x; y: planned.height + 16; width: planned.width; height: parent.height - y
         title: Theme.t("История"); ico: "clock-counter-clockwise"
         actions: Btn { small: true; ico: "arrow-u-up-left"; text: Theme.t("Отменить последнее"); enabled: App.downloads.history.length > 0; onClicked: App.downloads.undo() }
+        Txt { visible: !App.downloads.history.length; text: Theme.t("Здесь появится, что и когда разложено."); dim: true; size: 13 }
         Rows {
             id: hist
             anchors.fill: parent

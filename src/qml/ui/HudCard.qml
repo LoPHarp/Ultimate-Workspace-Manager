@@ -29,8 +29,8 @@ Rectangle {
             Row {
                 required property var modelData
                 width: col.width; spacing: 12
-                Txt { text: modelData.k; dim: true; size: 13; width: Math.min(150, col.width * 0.34); elide: Text.ElideRight; mono: true }
-                Txt { text: modelData.v; size: 13; width: col.width - Math.min(150, col.width * 0.34) - 12; wrapMode: Text.WrapAnywhere }
+                Txt { text: modelData.k; dim: true; size: 13; width: Math.min(150, col.width * 0.34); elide: Text.ElideRight; mono: !/^[\p{L} ]+$/u.test(modelData.k) }
+                Txt { text: modelData.v; size: 13; mono: /[<>(){}=:\/#]|^[\d.x-]+$/.test(modelData.v) && !/[а-яі]/i.test(modelData.v); width: col.width - Math.min(150, col.width * 0.34) - 12; wrapMode: Text.WrapAnywhere }
             }
         }
         Rectangle {

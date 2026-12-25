@@ -26,7 +26,7 @@ Sheet {
                 y: 212; width: parent.width; spacing: 7
                 Repeater {
                     model: ["std::lower_bound", "asyncio.gather", "SIGSEGV", "1766534400", "0xDEADBEEF", "^\\d{3}-\\d{2}$", "0 9 * * 1-5", "#ff4d8f", "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkZW1vIiwiZXhwIjoxNzY3MjI1NjAwfQ.c2ln", "chmod 754", "HTTP 429", "SGVsbG8sIHdvcmxkIQ=="]
-                    Btn { required property string modelData; small: true; text: modelData.length > 22 ? modelData.slice(0, 20) + "…" : modelData; onClicked: { input.text = modelData; App.hud.inspect(modelData) } }
+                    Btn { required property string modelData; small: true; mono: true; text: modelData.length > 22 ? modelData.slice(0, 20) + "…" : modelData; onClicked: { input.text = modelData; App.hud.inspect(modelData) } }
                 }
             }
             Column {

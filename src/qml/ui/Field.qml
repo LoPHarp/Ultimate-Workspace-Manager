@@ -18,6 +18,9 @@ TextField {
     selectionColor: Theme.fade(Theme.accent, 0.55)
     selectedTextColor: "#ffffff"
     selectByMouse: true
+    // A long value shows its beginning until it is being edited.
+    onTextChanged: if (!activeFocus) cursorPosition = 0
+    onActiveFocusChanged: if (!activeFocus) cursorPosition = 0
     opacity: enabled ? 1 : 0.5
     background: Rectangle {
         radius: 7

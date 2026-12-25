@@ -70,6 +70,23 @@ Item {
                 }
             }
             Panel {
+                width: parent.width; title: Theme.t("Команды для терминала и ярлыков"); ico: "terminal"
+                Column {
+                    width: parent.width; spacing: 2
+                    Repeater {
+                        model: [["uwm --profile gaming", Theme.t("включить профиль")], ["uwm --scratchpad", Theme.t("блокнот поверх окон")], ["uwm --ocr", Theme.t("прочитать текст с экрана")], ["uwm --page git", Theme.t("открыть нужную страницу")], ["uwm --hidden", Theme.t("запустить в трее")]]
+                        Rectangle {
+                            required property var modelData
+                            width: parent.width; height: 30; radius: 6; color: ch.hovered ? Theme.fade(Theme.text, 0.05) : "transparent"
+                            HoverHandler { id: ch; cursorShape: Qt.PointingHandCursor }
+                            TapHandler { onTapped: App.copy(modelData[0]) }
+                            Txt { x: 8; text: modelData[0]; mono: true; size: 13; height: parent.height }
+                            Txt { x: 200; text: modelData[1]; dim: true; size: 13; height: parent.height; width: parent.width - x - 8; elide: Text.ElideRight }
+                        }
+                    }
+                }
+            }
+            Panel {
                 width: parent.width; title: Theme.t("О программе"); ico: "info"
                 Column {
                     width: parent.width; spacing: 9

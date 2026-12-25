@@ -5,6 +5,8 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QStandardPaths>
 #include <QStorageInfo>
 #include <QSysInfo>
@@ -208,6 +210,7 @@ UpdatesModule::UpdatesModule(QObject *parent) : Module("updates", parent)
     for (const updates::Manager &m : updates::all())
         if (!QStandardPaths::findExecutable(m.binary).isEmpty())
             m_found.append(m);
+    restore();
     m_process.setProcessChannelMode(QProcess::MergedChannels);
     connect(&m_process, &QProcess::readyRead, this, [this] {
         const QByteArray part = m_process.readAll();
@@ -235,12 +238,38 @@ UpdatesModule::UpdatesModule(QObject *parent) : Module("updates", parent)
     m_timer.setInterval(3600000);
     const auto daily = [this] {
         const QDateTime at = QDateTime::fromString(checkedAt(), Qt::ISODate);
-        if (this->daily() && (!at.isValid() || at.secsTo(QDateTime::currentDateTime()) > 86400))
+        if (this->daily() && (!at.isValid() || m_packages.size() < m_found.size() || at.secsTo(QDateTime::currentDateTime()) > 86400))
             check();
     };
     connect(&m_timer, &QTimer::timeout, this, daily);
     m_timer.start();
     QTimer::singleShot(8000, this, daily);
+}
+
+// The list survives a restart, or "nothing to update" would be a lie until the next check.
+void UpdatesModule::store() const
+{
+    QJsonObject all;
+    for (const updates::Manager &m : m_found) {
+        QJsonArray list;
+        for (const updates::Package &p : m_packages.value(m.id))
+            list.append(QJsonArray{p.name, p.from, p.to, p.source});
+        if (m_packages.contains(m.id))
+            all[m.id] = list;
+    }
+    paths::writeJson(paths::cache() + "/updates.json", QJsonDocument(all));
+}
+
+void UpdatesModule::restore()
+{
+    const QJsonObject all = paths::readJson(paths::cache() + "/updates.json").object();
+    for (const updates::Manager &m : std::as_const(m_found)) {
+        if (!all.contains(m.id))
+            continue;
+        QList<updates::Package> &list = m_packages[m.id];
+        for (const QJsonValue &v : all[m.id].toArray())
+            list.append({v[0].toString(), v[1].toString(), v[2].toString(), v[3].toString()});
+    }
 }
 
 const updates::Manager *UpdatesModule::find(const QString &id) const
@@ -333,6 +362,7 @@ void UpdatesModule::checkNext()
         m_checking = false;
         m_running.clear();
         remember("updates.at", QDateTime::currentDateTime().toString(Qt::ISODate));
+        store();
         const auto n = packages().size();
         say(n ? Journal::Warn : Journal::Good, n ? plural(n, "Есть %1 обновление", "Есть %1 обновления", "Есть %1 обновлений") : tr_("Всё свежее"));
         setBusy(false);
@@ -517,7 +547,7 @@ void DiagModule::sample()
         hottest = std::max(hottest, slurp(z.filePath() + "/temp").trimmed().toDouble() / 1000);
     m_now["temperature"] = hottest;
     const qint64 up = qint64(slurp("/proc/uptime").split(' ').value(0).toDouble());
-    m_now["uptime"] = up >= 86400 ? tr_("%1 д %2 ч", up / 86400, up % 86400 / 3600) : tr_("%1 ч %2 мин", up / 3600, up % 3600 / 60);
+    m_now["uptime"] = up >= 86400 ? tr_("%1 д %2 ч", up / 86400, up % 86400 / 3600) : up < 3600 ? tr_("%1 мин", up / 60) : tr_("%1 ч %2 мин", up / 3600, up % 3600 / 60);
     m_now["load"] = QString::fromUtf8(slurp("/proc/loadavg").split(' ').value(0));
 #endif
     push(m_cpu, m_now["cpu"].toDouble());
@@ -551,7 +581,7 @@ void DiagModule::readDisks()
     QStringList seen;
     for (const QStorageInfo &s : QStorageInfo::mountedVolumes()) {
         const QString dev = QString::fromUtf8(s.device());
-        if (!s.isValid() || !s.isReady() || s.bytesTotal() < (1LL << 30) || seen.contains(dev) || s.rootPath().startsWith("/snap") || s.rootPath().startsWith("/boot"))
+        if (!s.isValid() || !s.isReady() || s.bytesTotal() < (1LL << 30) || seen.contains(dev) || s.rootPath().startsWith("/snap") || s.rootPath().startsWith("/boot") || s.fileSystemType() == "overlay" || s.fileSystemType() == "squashfs")
             continue;
         seen.append(dev);
         m_disks.append(QVariantMap{{"path", s.rootPath()}, {"device", dev}, {"type", QString::fromUtf8(s.fileSystemType())}, {"free", paths::humanSize(s.bytesAvailable())}, {"total", paths::humanSize(s.bytesTotal())}, {"used", 100.0 * double(s.bytesTotal() - s.bytesAvailable()) / double(s.bytesTotal())}});

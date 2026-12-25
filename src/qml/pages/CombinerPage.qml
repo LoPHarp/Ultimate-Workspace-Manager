@@ -38,6 +38,7 @@ Sheet {
                 rootIndex: App.combiner.rootIndex
                 ScrollBar.vertical: Bar {}
                 columnWidthProvider: () => tree.width - 12
+                rowHeightProvider: row => model && model.data(tree.index(row, 0)) === ".git" ? 0 : 29
                 selectionModel: ItemSelectionModel {}
                 delegate: Item {
                     id: node
@@ -52,6 +53,7 @@ Sheet {
                     required property int check
                     required property string sizeText
                     implicitHeight: 29
+                    clip: true
                     implicitWidth: tree.width - 12
                     Rectangle { anchors.fill: parent; radius: 6; color: hov.hovered ? Theme.fade(Theme.text, 0.05) : "transparent" }
                     HoverHandler { id: hov; cursorShape: Qt.PointingHandCursor }

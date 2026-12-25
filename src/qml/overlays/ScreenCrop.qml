@@ -7,6 +7,8 @@ Window {
     flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
     color: "black"
     title: Theme.t("Текст с экрана")
+    property bool alone: false     // the main window is hidden: the answer goes to the notepad, not to it
+    property bool waiting: false
     property point from
     property rect sel: Qt.rect(0, 0, 0, 0)
     Connections {
@@ -19,6 +21,7 @@ Window {
             w.showFullScreen()
             App.activate(w)
         }
+        function onResultChanged() { if (w.waiting && App.ocr.text) Qt.callLater(App.run, "note"); w.waiting = false }
     }
     Shortcut { sequences: ["Esc"]; onActivated: w.close() }
     Image { id: shot; anchors.fill: parent; cache: false }
@@ -42,7 +45,8 @@ Window {
             if (w.sel.width < 12 || w.sel.height < 8) { w.sel = Qt.rect(0, 0, 0, 0); return }
             App.ocr.crop(w.sel.x / w.width, w.sel.y / w.height, w.sel.width / w.width, w.sel.height / w.height)
             w.close()
-            App.run("page:ocr")
+            if (w.alone && App.ocr.toScratch) w.waiting = true
+            else App.run("page:ocr")
         }
     }
 }

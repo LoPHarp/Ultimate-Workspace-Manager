@@ -49,19 +49,60 @@ Sheet {
         }
     }
     Panel {
-        id: ex
+        id: graph
         y: 278; width: main.width; height: parent.height - y
-        title: Theme.t("Что умеет"); ico: "lightbulb"
-        Flow {
-            width: parent.width; spacing: 8
-            Repeater {
-                model: ["150 usd in uah", "15% от 2400", "2400 + 20%", "72 kg to lb", "180 cm to ft", "5 миль в км", "36.6 c to f", "1.5 gb to mb", "100 mbit/s in mb/s", "0xff + 0b1010", "255 в hex", "sqrt(2) * 10^3", "90 мин в ч", "2^64"]
-                Btn { required property string modelData; small: true; height: 34; text: modelData; onClicked: input.text = modelData }
+        title: Theme.t("График"); ico: "chart-line"
+        actions: Txt { visible: view.error !== ""; text: view.error; color: Theme.warn; size: 13; width: Math.min(implicitWidth, 260); elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter }
+        Item {
+            anchors.fill: parent
+            RowLayout {
+                id: fn
+                width: parent.width; spacing: 8
+                Txt { text: "y ="; mono: true; size: 16 }
+                Field { id: formula; Layout.fillWidth: true; mono: true; text: "sin(x) * x / 2"; placeholderText: "sin(x) * x / 2"; onTextEdited: Qt.callLater(view.fit) }
+                Repeater {
+                    model: ["x^2 - 4", "1 / x", "exp(-x^2)"]
+                    Btn { required property string modelData; small: true; mono: true; text: modelData; onClicked: { formula.text = modelData; Qt.callLater(view.fit) } }
+                }
+                IconBtn { ico: "corners-out"; hint: Theme.t("Вернуть вид"); onClicked: view.fit() }
+            }
+            Rectangle {
+                y: fn.height + 10; width: parent.width; height: parent.height - y
+                radius: 8; color: "#0b0d17"; border.color: Theme.line
+                GraphView {
+                    id: view
+                    anchors.fill: parent; anchors.margins: 1
+                    expression: formula.text; color: Theme.accent
+                    cursor: over.hovered && !drag.active ? over.point.position.x : -1
+                    onWidthChanged: Qt.callLater(fit)
+                    onHeightChanged: Qt.callLater(fit)
+                    HoverHandler { id: over; cursorShape: drag.active ? Qt.ClosedHandCursor : Qt.CrossCursor }
+                    DragHandler {
+                        id: drag
+                        target: null
+                        property point last
+                        onActiveChanged: last = Qt.point(0, 0)
+                        onActiveTranslationChanged: { view.pan(activeTranslation.x - last.x, activeTranslation.y - last.y); last = Qt.point(activeTranslation.x, activeTranslation.y) }
+                    }
+                    WheelHandler { onWheel: e => view.zoom(Math.pow(1.0015, -e.angleDelta.y), e.x, e.y) }
+                }
             }
         }
     }
     Panel {
-        x: ex.width + 16; y: 278; width: parent.width - x; height: parent.height - y
+        id: ex
+        x: main.width + 16; y: 278; width: parent.width - x
+        title: Theme.t("Что умеет"); ico: "lightbulb"
+        Flow {
+            width: parent.width; spacing: 6
+            Repeater {
+                model: ["150 usd in uah", "15% от 2400", "2400 + 20%", "72 kg to lb", "180 cm to ft", "5 миль в км", "36.6 c to f", "1.5 gb to mb", "100 mbit/s in mb/s", "0xff + 0b1010", "255 в hex", "sqrt(2) * 10^3", "90 мин в ч", "2^64"]
+                Btn { required property string modelData; small: true; mono: true; text: modelData; onClicked: input.text = modelData }
+            }
+        }
+    }
+    Panel {
+        x: ex.x; y: ex.y + ex.height + 16; width: ex.width; height: parent.height - y
         title: Theme.t("Недавнее"); ico: "clock-counter-clockwise"
         Item {
             anchors.fill: parent

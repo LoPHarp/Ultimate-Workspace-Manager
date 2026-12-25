@@ -55,18 +55,16 @@ Sheet {
             RowLayout {
                 anchors.fill: parent; spacing: 22
                 Column {
-                    Layout.preferredWidth: 330; Layout.alignment: Qt.AlignTop; spacing: 10
+                    Layout.preferredWidth: 390; Layout.alignment: Qt.AlignTop; spacing: 10
                     Row {
                         spacing: 8
                         Btn { kind: "primary"; ico: App.neural.running ? "pause" : "play"; text: App.neural.running ? Theme.t("Пауза") : Theme.t("Учить"); onClicked: App.neural.running = !App.neural.running }
                         Btn { ico: "arrow-counter-clockwise"; text: Theme.t("Сначала"); onClicked: App.neural.reset() }
                     }
-                    Seg { small: true; value: App.neural.data; options: [{ id: "spiral", text: Theme.t("спираль") }, { id: "circles", text: Theme.t("круги") }, { id: "moons", text: Theme.t("луны") }, { id: "xor", text: "XOR" }, { id: "islands", text: Theme.t("острова") }]; onPicked: id => App.neural.data = id }
-                    Row {
-                        spacing: 10
-                        Seg { small: true; value: App.neural.act; options: [{ id: 0, text: "tanh" }, { id: 1, text: "ReLU" }, { id: 2, text: "σ" }]; onPicked: id => App.neural.act = id }
-                        Seg { small: true; value: App.neural.rate; options: [{ id: 0.003, text: "0.003" }, { id: 0.01, text: "0.01" }, { id: 0.03, text: "0.03" }]; onPicked: id => App.neural.rate = id }
-                    }
+                    component Named: Row { property string name; property alias seg: hold.data; spacing: 0; Txt { text: parent.name; dim: true; size: 13; width: 84; height: 30 } Item { id: hold; width: childrenRect.width; height: 30 } }
+                    Named { name: Theme.t("Рисунок"); seg: Seg { small: true; value: App.neural.data; options: [{ id: "spiral", text: Theme.t("спираль") }, { id: "circles", text: Theme.t("круги") }, { id: "moons", text: Theme.t("луны") }, { id: "xor", text: "XOR" }, { id: "islands", text: Theme.t("острова") }]; onPicked: id => App.neural.data = id } }
+                    Named { name: Theme.t("Нейрон"); seg: Seg { small: true; value: App.neural.act; options: [{ id: 0, text: "tanh" }, { id: 1, text: "ReLU" }, { id: 2, text: "σ" }]; onPicked: id => App.neural.act = id } }
+                    Named { name: Theme.t("Скорость"); seg: Seg { small: true; value: App.neural.rate; options: [{ id: 0.003, text: "0.003" }, { id: 0.01, text: "0.01" }, { id: 0.03, text: "0.03" }]; onPicked: id => App.neural.rate = id } }
                 }
                 Column {
                     Layout.preferredWidth: 150; Layout.alignment: Qt.AlignTop; spacing: 2

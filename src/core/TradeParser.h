@@ -30,7 +30,8 @@ QString guessKind(const QString &text);
 QList<Offer> parseChat(const QString &text);
 QList<LogLine> parseLog(const QString &text);
 QList<ItemStat> stats(const QList<Offer> &offers);
-QString toMarkdown(const QList<Offer> &offers);
+// One line per offer, for the notepad
+QString toNote(const QList<Offer> &offers);
 QString toCsv(const QList<Offer> &offers);
 
 }

@@ -177,14 +177,17 @@ QList<ItemStat> stats(const QList<Offer> &offers)
     return out;
 }
 
-QString toMarkdown(const QList<Offer> &offers)
+QString toNote(const QList<Offer> &offers)
 {
-    QString s = "| " + tr_("Время") + " | " + tr_("Кто") + " | | " + tr_("Предмет") + " | " + tr_("Цена") + " |\n|---|---|---|---|---|\n";
-    for (const Offer &o : offers)
-        s += QString("| %1 | %2 | %3 | %4 | %5 |\n")
-                 .arg(o.time, o.nick, o.action, o.item + (o.count > 1 ? QString(" x%1").arg(o.count) : QString()) + (o.note.isEmpty() ? QString() : " " + o.note),
-                      o.price ? QString::number(o.price) + "p" : QString());
-    return s;
+    QString out;
+    for (const Offer &o : offers) {
+        out += o.action + "  " + o.item;
+        if (o.price > 0)
+            out += "  " + QString::number(o.price) + "p";
+        const QString who = QStringList{o.nick, o.time}.filter(QRegularExpression(".")).join(", ");
+        out += (who.isEmpty() ? QString() : "  (" + who + ")") + "\n";
+    }
+    return out.trimmed();
 }
 
 QString toCsv(const QList<Offer> &offers)

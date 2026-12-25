@@ -77,7 +77,7 @@ public:
     QVariantList packages() const;
     QString log() const { return m_log; }
     QString running() const { return m_running; }
-    QString checkedAt() const { return setting("updates.at").toString(); }
+    QString checkedAt() const { return m_packages.isEmpty() ? QString() : setting("updates.at").toString(); }
     bool daily() const { return setting("updates.daily", true).toBool(); }
     void setDaily(bool on);
 
@@ -93,6 +93,8 @@ signals:
 private:
     void checkNext();
     void upgradeNext();
+    void store() const;
+    void restore();
     void write(const QString &text);
     const updates::Manager *find(const QString &id) const;
 

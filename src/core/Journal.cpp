@@ -29,6 +29,10 @@ void Journal::load(const QString &path)
 void Journal::add(const QString &module, Level level, const QString &text)
 {
     const QVariantMap e{{"at", QDateTime::currentDateTime().toString(Qt::ISODate)}, {"module", module}, {"level", int(level)}, {"text", text}};
+    // The same news twice in a row is one line with a fresh time.
+    const QVariantMap last = m_entries.isEmpty() ? QVariantMap() : m_entries.first().toMap();
+    if (last["module"] == module && last["text"] == text)
+        m_entries.removeFirst();
     m_entries.prepend(e);
     while (m_entries.size() > 300)
         m_entries.removeLast();

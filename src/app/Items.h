@@ -91,6 +91,38 @@ private:
     bool m_grid = true;
 };
 
+// y = f(x) with axes. The view is a centre and a scale, so QML can pan and zoom it.
+class GraphView : public QQuickPaintedItem
+{
+    Q_OBJECT
+    QML_ELEMENT
+    Q_PROPERTY(QString expression MEMBER m_expression NOTIFY changed)
+    Q_PROPERTY(QColor color MEMBER m_color NOTIFY changed)
+    Q_PROPERTY(double cursor MEMBER m_cursor NOTIFY changed)  // pixels, -1 = none
+    Q_PROPERTY(QString error READ error NOTIFY errorChanged)
+
+public:
+    explicit GraphView(QQuickItem *parent = nullptr);
+    void paint(QPainter *p) override;
+    QString error() const { return m_error; }
+
+    Q_INVOKABLE void fit();                                // x from -10 to 10, y by the curve
+    Q_INVOKABLE void pan(double dx, double dy);            // pixels
+    Q_INVOKABLE void zoom(double factor, double x, double y);
+
+signals:
+    void changed();
+    void errorChanged();
+
+private:
+    void sample();
+    double m_cx = 0, m_cy = 0, m_sx = 0.02, m_sy = 0.02;  // centre, units per pixel
+    QString m_expression, m_error;
+    QColor m_color{Qt::white};
+    double m_cursor = -1;
+    QList<double> m_y;
+};
+
 // Decision map of the playground with the points on top.
 class FieldView : public QQuickPaintedItem
 {

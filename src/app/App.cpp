@@ -176,6 +176,8 @@ void App::run(const QString &action)
 {
     if (action == "scratch")
         emit toggleScratch();
+    else if (action == "note")
+        emit showScratch();
     else if (action == "calc")
         m_calc->replaceSelection();
     else if (action == "hud")
@@ -413,7 +415,7 @@ QString App::clock(const QString &iso) const
 
 QString App::left(int s) const
 {
-    return s < 60 ? tr_("меньше минуты") : s < 3600 ? tr_("%1 мин", s / 60) : tr_("%1 ч %2 мин", s / 3600, s % 3600 / 60);
+    return s < 60 ? tr_("меньше минуты") : s < 3600 ? tr_("%1 мин", s / 60) : s % 3600 < 60 ? tr_("%1 ч", s / 3600) : tr_("%1 ч %2 мин", s / 3600, s % 3600 / 60);
 }
 
 void App::activate(QQuickWindow *w) const

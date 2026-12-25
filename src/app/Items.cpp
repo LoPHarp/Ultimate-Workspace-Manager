@@ -1,5 +1,7 @@
 #include "Items.h"
 
+#include "Calculator.h"
+
 #include <QIcon>
 #include <QPainter>
 #include <QPainterPath>
@@ -213,6 +215,142 @@ void PlotView::paint(QPainter *p)
     };
     draw(m_second, m_color2);
     draw(m_values, m_color);
+}
+
+GraphView::GraphView(QQuickItem *parent) : QQuickPaintedItem(parent)
+{
+    setAntialiasing(true);
+    connect(this, &GraphView::changed, this, [this] { sample(); });
+    connect(this, &QQuickItem::widthChanged, this, [this] { sample(); });
+}
+
+void GraphView::sample()
+{
+    QString e;
+    const int n = std::max(2, int(width()));
+    m_y = Calculator::curve(m_expression, m_cx - m_sx * width() / 2, m_cx + m_sx * width() / 2, n, &e);
+    if (e != m_error) {
+        m_error = e;
+        emit errorChanged();
+    }
+    update();
+}
+
+void GraphView::fit()
+{
+    if (width() < 2 || height() < 2)
+        return;
+    m_cx = 0;
+    m_sx = 20.0 / width();
+    sample();
+    QList<double> v;
+    for (double y : std::as_const(m_y))
+        if (std::isfinite(y))
+            v.append(y);
+    if (!v.isEmpty()) {
+        // Without the outer 3 %, or 1/x would squeeze everything into a line.
+        std::sort(v.begin(), v.end());
+        const double lo = std::min(0.0, v[v.size() * 3 / 100]), hi = std::max(0.0, v[v.size() - 1 - v.size() * 3 / 100]);
+        const double span = std::max(hi - lo, 1e-6);
+        m_cy = (hi + lo) / 2;
+        m_sy = span * 1.25 / height();
+    }
+    update();
+}
+
+void GraphView::pan(double dx, double dy)
+{
+    m_cx -= dx * m_sx;
+    m_cy += dy * m_sy;
+    sample();
+}
+
+void GraphView::zoom(double factor, double x, double y)
+{
+    const double ux = m_cx + (x - width() / 2) * m_sx, uy = m_cy - (y - height() / 2) * m_sy;
+    m_sx = std::clamp(m_sx * factor, 1e-9, 1e9);
+    m_sy = std::clamp(m_sy * factor, 1e-9, 1e9);
+    m_cx = ux - (x - width() / 2) * m_sx;
+    m_cy = uy + (y - height() / 2) * m_sy;
+    sample();
+}
+
+void GraphView::paint(QPainter *p)
+{
+    p->setRenderHint(QPainter::Antialiasing);
+    const double w = width(), h = height();
+    const auto px = [&](double x) { return (x - m_cx) / m_sx + w / 2; };
+    const auto py = [&](double y) { return h / 2 - (y - m_cy) / m_sy; };
+    // 1, 2, 5 × 10ⁿ, about 90 px apart
+    const auto step = [](double units) {
+        const double raw = units * 90, base = std::pow(10, std::floor(std::log10(raw))), k = raw / base;
+        return base * (k < 1.5 ? 1 : k < 3.5 ? 2 : k < 7.5 ? 5 : 10);
+    };
+    QFont small("JetBrains Mono");
+    small.setPixelSize(11);
+    p->setFont(small);
+    const QPen thin(QColor(255, 255, 255, 15), 1), axis(QColor(255, 255, 255, 60), 1), text(QColor(0x9a, 0xa3, 0xc7));
+    const double gx = step(m_sx), gy = step(m_sy);
+    const double ax = std::clamp(py(0), 0.0, h - 18), ay = std::clamp(px(0), 0.0, w - 40);
+    const auto label = [](double v, double g) { return QString::number(std::abs(v) < g / 1e3 ? 0 : v, 'g', 6); };
+    for (double x = std::ceil((m_cx - w / 2 * m_sx) / gx) * gx; px(x) < w; x += gx) {
+        const double at = std::round(px(x)) + 0.5;
+        p->setPen(std::abs(x) < gx / 1e3 ? axis : thin);
+        p->drawLine(QPointF(at, 0), QPointF(at, h));
+        p->setPen(text);
+        p->drawText(QPointF(at + 5, ax + 14), label(x, gx));
+    }
+    for (double y = std::ceil((m_cy - h / 2 * m_sy) / gy) * gy; py(y) > 0; y += gy) {
+        const double at = std::round(py(y)) + 0.5;
+        const bool zero = std::abs(y) < gy / 1e3;
+        p->setPen(zero ? axis : thin);
+        p->drawLine(QPointF(0, at), QPointF(w, at));
+        p->setPen(text);
+        if (!zero)
+            p->drawText(QPointF(ay + 5, at - 4), label(y, gy));
+    }
+    QPainterPath path;
+    bool down = false;
+    double before = 0;
+    for (qsizetype i = 0; i < m_y.size(); ++i) {
+        const double y = std::isfinite(m_y[i]) ? py(m_y[i]) : 0;
+        // A jump from far above to far below is a pole, not a line.
+        const bool gap = !std::isfinite(m_y[i]) || (down && (y - before > 2 * h || before - y > 2 * h));
+        const QPointF at(double(i) * w / double(m_y.size() - 1), std::clamp(y, -4 * h, 5 * h));
+        if (gap)
+            down = false;
+        if (std::isfinite(m_y[i])) {
+            down ? path.lineTo(at) : path.moveTo(at);
+            down = true;
+            before = y;
+        }
+    }
+    p->setClipRect(QRectF(0, 0, w, h));
+    QColor glow = m_color;
+    glow.setAlphaF(0.20f);
+    p->setPen(QPen(glow, 7, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    p->drawPath(path);
+    p->setPen(QPen(m_color.lighter(125), 2, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    p->drawPath(path);
+    if (m_cursor >= 0 && m_cursor < double(m_y.size())) {
+        const double v = m_y[qsizetype(m_cursor)];
+        if (std::isfinite(v)) {
+            const QPointF at(m_cursor, py(v));
+            p->setPen(QPen(QColor(255, 255, 255, 70), 1, Qt::DashLine));
+            p->drawLine(QPointF(at.x(), 0), QPointF(at.x(), h));
+            p->setPen(Qt::NoPen);
+            p->setBrush(QColor("#ffffff"));
+            p->drawEllipse(at, 4, 4);
+            const QString s = QString("x %1   y %2").arg(m_cx + (m_cursor - w / 2) * m_sx, 0, 'g', 4).arg(v, 0, 'g', 6);
+            const double tw = p->fontMetrics().horizontalAdvance(s) + 18;
+            const QRectF box(std::clamp(at.x() + 12, 0.0, w - tw), 10, tw, 24);
+            p->setBrush(QColor("#191c2c"));
+            p->setPen(QPen(QColor("#2a2f47"), 1));
+            p->drawRoundedRect(box, 6, 6);
+            p->setPen(QColor("#e9ecff"));
+            p->drawText(box, Qt::AlignCenter, s);
+        }
+    }
 }
 
 // ---------------------------------------------------------------- neural

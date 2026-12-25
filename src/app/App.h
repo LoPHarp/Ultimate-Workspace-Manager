@@ -108,6 +108,7 @@ signals:
     void toggleWindow();
     void showWindow();
     void toggleScratch();
+    void showScratch();
     void togglePocket();
 
 private:

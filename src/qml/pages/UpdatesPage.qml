@@ -19,7 +19,7 @@ Sheet {
             Rectangle {
                 id: m
                 required property var modelData
-                width: left.width; height: err.visible ? 104 : 84; radius: 11
+                width: parent.width; height: err.visible ? 104 : 84; radius: 11
                 color: Qt.rgba(0.067, 0.075, 0.122, 0.9); border.color: modelData.running ? Theme.accent : Theme.line
                 Txt { x: 15; y: 10; text: m.modelData.title; bold: true; size: 16 }
                 Txt { anchors.right: parent.right; anchors.rightMargin: 15; y: 8; text: m.modelData.checked ? m.modelData.count : "?"; head: true; size: 24; color: m.modelData.count ? Theme.warn : m.modelData.checked ? Theme.good : Theme.muted }

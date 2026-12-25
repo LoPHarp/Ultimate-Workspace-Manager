@@ -50,7 +50,7 @@ Sheet {
         ]
         Item {
             anchors.fill: parent
-            Empty { visible: App.ocr.kind === "text" && !App.ocr.text; ico: "table"; title: Theme.t("Таблица появится здесь"); hint: Theme.t("Торговый чат разберётся на ники, предметы и цены, лог разберётся на время, уровень и текст.") }
+            Empty { visible: App.ocr.kind === "text" && !App.ocr.text; ico: App.ocr.busy ? "hourglass-medium" : "table"; title: App.ocr.busy ? Theme.t("Читаю текст") : Theme.t("Таблица появится здесь"); hint: Theme.t("Торговый чат разберётся на ники, предметы и цены, лог разберётся на время, уровень и текст.") }
             CodeArea { visible: App.ocr.kind === "text" && App.ocr.text !== ""; anchors.fill: parent; readOnly: true; wrap: true; mono: false; mode: "plain"; size: 15; text: App.ocr.text }
 
             // chat: summary per item, then the offers
@@ -60,7 +60,7 @@ Sheet {
                 width: parent.width; spacing: 4
                 Row {
                     width: parent.width; height: 24
-                    Repeater { model: [[0.40, Theme.t("Предмет")], [0.15, Theme.t("Продают")], [0.15, Theme.t("Покупают")], [0.15, Theme.t("Дешевле всего")], [0.15, Theme.t("Середина")]]; Txt { required property var modelData; width: sums.width * modelData[0]; text: modelData[1]; dim: true; size: 13 } }
+                    Repeater { model: [[0.40, Theme.t("Предмет")], [0.15, Theme.t("Продают")], [0.15, Theme.t("Покупают")], [0.15, Theme.t("Дешевле всего")], [0.15, Theme.t("Середина")]]; Txt { required property var modelData; required property int index; leftPadding: index ? 0 : 10; width: sums.width * modelData[0]; text: modelData[1]; dim: true; size: 13 } }
                 }
                 Repeater {
                     model: App.ocr.stats.slice(0, 5)

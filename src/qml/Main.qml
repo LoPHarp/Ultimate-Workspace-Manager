@@ -128,6 +128,6 @@ Window {
     HudWindow {}
     CalcFlash {}
     PocketEdge {}
-    ScreenCrop {}
+    ScreenCrop { alone: !win.visible }
     ProfileOsd { mainVisible: win.visible && win.active && win.page === "home" }
 }
