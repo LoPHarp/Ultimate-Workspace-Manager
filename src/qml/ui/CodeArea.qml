@@ -33,6 +33,7 @@ Rectangle {
             color: Theme.text
             font.family: area.mono ? Theme.mono : Theme.sans
             font.pixelSize: area.size
+            font.features: area.mode === "diff" || area.mode === "log" ? { "calt": 0 } : ({})  // "+++" must stay three signs
             placeholderTextColor: "#7f88ad"
             selectionColor: Theme.fade(Theme.accent, 0.5)
             selectedTextColor: "#ffffff"

@@ -52,7 +52,7 @@ Sheet {
                         anchors.fill: parent; spacing: 10
                         Txt { text: modelData.name; bold: true; width: packs.width * 0.40; elide: Text.ElideRight; height: parent.height }
                         Txt { text: modelData.from; mono: true; size: 13; dim: true; width: packs.width * 0.20; elide: Text.ElideRight; height: parent.height }
-                        Icon { name: "arrow-right"; size: 13; color: Theme.muted; anchors.verticalCenter: parent.verticalCenter }
+                        Icon { name: "arrow-right"; size: 13; opacity: modelData.from ? 1 : 0; color: Theme.muted; anchors.verticalCenter: parent.verticalCenter }
                         Txt { text: modelData.to; mono: true; size: 13; color: Theme.good; width: packs.width * 0.20; elide: Text.ElideRight; height: parent.height }
                         Txt { text: modelData.manager; dim: true; size: 13; height: parent.height }
                     }
