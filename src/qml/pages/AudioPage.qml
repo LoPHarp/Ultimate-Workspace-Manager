@@ -96,7 +96,7 @@ Sheet {
                     values: App.audio.meter.after || []
                     second: App.audio.meter.before || []
                     color: Theme.accentText; secondColor: "#7f88ad"
-                    bottom: -84; top: -14
+                    low: -84; high: -14
                 }
                 Row {
                     x: 14; y: 10; spacing: 16
@@ -134,6 +134,7 @@ Sheet {
                     property var show: v => (v > 0 && from < 0 ? "+" : "") + (Math.round(v * 10) / 10) + unit
                     readonly property real v: App.audio.mic[key] || 0
                     Layout.fillWidth: true
+                    Layout.preferredWidth: 100
                     spacing: 1
                     Row { width: parent.width; Txt { text: label; size: 13; dim: true; width: parent.width - val.width; elide: Text.ElideRight } Txt { id: val; text: show(v); size: 13 } }
                     Slide { width: parent.width; from: parent.from; to: parent.to; zero: parent.zero; value: parent.v; onMoved: App.audio.tune(key, value) }

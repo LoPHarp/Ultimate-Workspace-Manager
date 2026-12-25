@@ -17,22 +17,27 @@ Button {
     opacity: enabled ? 1 : 0.45
     HoverHandler { cursorShape: Qt.PointingHandCursor }
 
-    contentItem: Row {
-        spacing: b.spacing
-        Icon {
-            visible: b.ico !== ""
-            name: b.ico; size: b.small ? 15 : 17
-            anchors.verticalCenter: parent.verticalCenter
-            color: label.color
-        }
-        Txt {
-            id: label
-            visible: b.text !== ""
-            text: b.text
-            size: b.small ? 13 : 14
-            bold: b.kind === "primary"
-            anchors.verticalCenter: parent.verticalCenter
-            color: b.kind === "primary" ? "#0a0b14" : b.kind === "danger" ? "#ff8a98" : Theme.text
+    contentItem: Item {
+        implicitWidth: line.implicitWidth
+        Row {
+            id: line
+            anchors.centerIn: parent
+            spacing: b.spacing
+            Icon {
+                visible: b.ico !== ""
+                name: b.ico || "x"; size: b.small ? 15 : 17
+                anchors.verticalCenter: parent.verticalCenter
+                color: label.color
+            }
+            Txt {
+                id: label
+                visible: b.text !== ""
+                text: b.text
+                size: b.small ? 13 : 14
+                bold: b.kind === "primary"
+                anchors.verticalCenter: parent.verticalCenter
+                color: b.kind === "primary" ? "#0a0b14" : b.kind === "danger" ? "#ff8a98" : Theme.text
+            }
         }
     }
     background: Rectangle {

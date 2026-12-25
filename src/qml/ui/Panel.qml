@@ -11,7 +11,7 @@ Rectangle {
     readonly property int headHeight: title !== "" ? 46 : 0
 
     implicitWidth: 200
-    implicitHeight: inside.childrenRect.height + pad * 2 + headHeight
+    implicitHeight: inside.childrenRect.height + pad + (headHeight || pad)
     radius: 11
     color: Qt.rgba(0.067, 0.075, 0.122, 0.90)
     border.color: Theme.line

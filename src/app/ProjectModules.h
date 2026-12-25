@@ -26,6 +26,7 @@ public:
     void setRoot(const QString &path);
     void toggle(const QModelIndex &index);
     void check(const QStringList &files, bool on);
+    const QStringList &files() const { return m_all; }
     QStringList checked() const { return QStringList(m_checked.begin(), m_checked.end()); }
 
 signals:
@@ -33,10 +34,12 @@ signals:
 
 private:
     int state(const QString &path, bool dir) const;
+    const QStringList &under(const QString &dir) const;
     void refresh(const QModelIndex &parent);
     QString m_root;
     QSet<QString> m_checked;
-    QHash<QString, QStringList> mutable m_under;
+    QStringList m_all;  // every file of the project, listed in the background
+    mutable QHash<QString, QStringList> m_under;
 };
 
 // Plan item 3
@@ -55,7 +58,7 @@ class CombinerModule : public Module
 public:
     CombinerModule(Desktop *desktop, QObject *parent);
 
-    QString lamp() const override { return m_info.value("files").toInt() ? "on" : "off"; }
+    QString lamp() const override { return m_root.isEmpty() ? "off" : "on"; }
     QString line() const override;
     QAbstractItemModel *tree() { return &m_tree; }
     QModelIndex rootIndex() const { return m_tree.index(m_root); }

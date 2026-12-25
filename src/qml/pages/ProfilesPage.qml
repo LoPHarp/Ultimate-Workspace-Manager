@@ -28,7 +28,6 @@ Sheet {
         { id: "mount", text: Theme.t("Диск"), ico: "hard-drives", hint: Theme.t("Подключить раздел или сетевую папку") }]
 
     actions: [
-        FolderBtn { visible: false },
         Btn { text: Theme.t("Папка с файлами JSON"); ico: "file-code"; kind: "ghost"; onClicked: App.openPath(App.profiles.folder) },
         Btn { text: page.editing === App.profiles.current ? Theme.t("Включить заново") : Theme.t("Включить профиль"); ico: "power"; kind: "primary"; enabled: !App.profiles.switching; onClicked: App.profiles.switchTo(page.editing) }
     ]
@@ -140,18 +139,18 @@ Sheet {
                 Txt { text: Theme.t("Выход звука"); dim: true }
                 Pick {
                     Layout.fillWidth: true
-                    readonly property var list: [{ name: Theme.t("Не менять"), v: "" }].concat(App.audio.outputs.map(o => ({ name: o.name, v: o.name })))
-                    model: list; textRole: "name"
-                    currentIndex: Math.max(0, list.findIndex(o => o.v === (page.draft.audio || {}).output))
-                    onActivated: i => page.changeIn("audio", "output", list[i].v)
+                    readonly property var choices: [{ name: Theme.t("Не менять"), v: "" }].concat(App.audio.outputs.map(o => ({ name: o.name, v: o.name })))
+                    model: choices; textRole: "name"
+                    currentIndex: Math.max(0, choices.findIndex(o => o.v === (page.draft.audio || {}).output))
+                    onActivated: i => page.changeIn("audio", "output", choices[i].v)
                 }
                 Txt { text: Theme.t("Пресет микрофона"); dim: true }
                 Pick {
                     Layout.fillWidth: true
-                    readonly property var list: [{ name: Theme.t("Не менять"), id: "" }].concat(App.audio.presets.map(p => ({ name: Theme.t(p.name), id: p.id })))
-                    model: list; textRole: "name"
-                    currentIndex: Math.max(0, list.findIndex(o => o.id === (page.draft.audio || {}).micPreset))
-                    onActivated: i => page.changeIn("audio", "micPreset", list[i].id)
+                    readonly property var choices: [{ name: Theme.t("Не менять"), id: "" }].concat(App.audio.presets.map(p => ({ name: Theme.t(p.name), id: p.id })))
+                    model: choices; textRole: "name"
+                    currentIndex: Math.max(0, choices.findIndex(o => o.id === (page.draft.audio || {}).micPreset))
+                    onActivated: i => page.changeIn("audio", "micPreset", choices[i].id)
                 }
                 Txt { text: Theme.t("Подпись в Discord"); dim: true }
                 RowLayout {

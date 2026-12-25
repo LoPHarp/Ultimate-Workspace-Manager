@@ -49,21 +49,42 @@ void CheckTree::setRoot(const QString &path)
     m_root = path;
     m_checked.clear();
     m_under.clear();
+    m_all.clear();
     setRootPath(path);
     emit checksChanged();
+    later<QStringList>(this, QtConcurrent::run([path] { return combiner::listFiles(path); }), [this, path](const QStringList &all) {
+        if (path != m_root)
+            return;
+        m_all = all;
+        m_under.clear();
+        refresh(index(m_root));
+    });
+}
+
+const QStringList &CheckTree::under(const QString &dir) const
+{
+    auto it = m_under.constFind(dir);
+    if (it == m_under.constEnd()) {
+        QStringList l;
+        for (const QString &f : m_all)
+            if (f.startsWith(dir + '/'))
+                l.append(f);
+        it = m_under.insert(dir, l);
+    }
+    return *it;
 }
 
 int CheckTree::state(const QString &path, bool dir) const
 {
     if (!dir)
         return m_checked.contains(path) ? 2 : 0;
-    auto it = m_under.constFind(path);
-    if (it == m_under.constEnd())
-        it = m_under.insert(path, combiner::listFiles(path));
+    if (m_checked.isEmpty())
+        return 0;
+    const QStringList &files = under(path);
     qsizetype n = 0;
-    for (const QString &f : *it)
+    for (const QString &f : files)
         n += m_checked.contains(f);
-    return n == 0 ? 0 : n == it->size() ? 2 : 1;
+    return n == 0 ? 0 : n == files.size() ? 2 : 1;
 }
 
 QVariant CheckTree::data(const QModelIndex &index, int role) const
@@ -80,7 +101,7 @@ void CheckTree::toggle(const QModelIndex &index)
     const QString path = filePath(index);
     const bool dir = isDir(index);
     const bool on = state(path, dir) != 2;
-    check(dir ? m_under.value(path) : QStringList{path}, on);
+    check(dir ? under(path) : QStringList{path}, on);
 }
 
 void CheckTree::check(const QStringList &files, bool on)
@@ -167,7 +188,7 @@ void CombinerModule::selectByMask(const QString &mask)
     for (const QString &m : mask.split(QRegularExpression("[\\s,;]+"), Qt::SkipEmptyParts))
         res.append(QRegularExpression::fromWildcard(m, Qt::CaseInsensitive));
     QStringList hit;
-    for (const QString &f : combiner::listFiles(m_root))
+    for (const QString &f : m_tree.files())
         for (const auto &re : std::as_const(res))
             if (re.match(QFileInfo(f).fileName()).hasMatch()) {
                 hit.append(f);

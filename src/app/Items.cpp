@@ -137,7 +137,7 @@ QSGNode *Wires::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
                 gr += (pulse.color.greenF() + (1 - pulse.color.greenF()) * white - gr) * k;
                 b += (pulse.color.blueF() + (1 - pulse.color.blueF()) * white - b) * k;
             }
-            const double edge = std::min(1.0, t * 14);  // starts softly at the tile
+            const double edge = std::min(1.0, t * 14) * std::min(1.0, (1 - t) * 12 + 0.15);  // soft at the tile, melts into the core
             for (int k = 0; k < kAcross; ++k) {
                 const double a = std::min(1.0, level * double(kAlpha[k]) * edge * (kAlpha[k] < 1 && hot ? 2 : 1));
                 const QPointF q = p + n * double(kOffset[k]) * wide;

@@ -40,7 +40,7 @@ class NeuralModule : public Module
 public:
     explicit NeuralModule(QNetworkAccessManager *net, QObject *parent);
 
-    QString lamp() const override { return m_running || m_models.size() ? "on" : "off"; }
+    QString lamp() const override { return digitsReady() ? "on" : "off"; }
     QString line() const override;
 
     QString data() const { return m_kind; }

@@ -56,7 +56,7 @@ Window {
         fragmentShader: "qrc:/shaders/room.frag.qsb"
     }
 
-    TitleBar { id: bar; width: parent.width; win: win; onSearch: palette.open() }
+    TitleBar { id: bar; width: parent.width; win: win; onSearch: finder.open() }
     Sidebar { id: side; y: bar.height; height: parent.height - bar.height; page: win.page; onGo: id => win.go(id) }
 
     Item {
@@ -97,9 +97,9 @@ Window {
     Rectangle { anchors.fill: parent; color: "transparent"; border.color: Theme.fade(Theme.accent, win.active ? 0.55 : 0.25); visible: win.visibility !== Window.Maximized }
 
     Toasts { id: toasts; x: stage.x; width: stage.width; anchors.bottom: parent.bottom }
-    Palette { id: palette; onGo: id => win.go(id) }
+    Finder { id: finder; onGo: id => win.go(id) }
 
-    Shortcut { sequences: ["Ctrl+K"]; onActivated: palette.open() }
+    Shortcut { sequences: ["Ctrl+K"]; onActivated: finder.open() }
     Shortcut { sequences: ["Alt+Home"]; onActivated: win.go("home") }
     Shortcut { sequences: ["Ctrl+,"]; onActivated: win.go("settings") }
     Shortcut { sequences: ["Ctrl+Q"]; onActivated: App.quit() }

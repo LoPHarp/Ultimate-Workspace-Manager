@@ -34,7 +34,7 @@ Sheet {
                 y: 44; width: parent.width; height: parent.height - y
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
-                model: App.combiner.tree
+                model: App.combiner.root ? App.combiner.tree : null
                 rootIndex: App.combiner.rootIndex
                 ScrollBar.vertical: Bar {}
                 columnWidthProvider: () => tree.width - 12

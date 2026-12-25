@@ -41,7 +41,7 @@ AudioModule::AudioModule(QObject *parent) : Module("audio", parent), m_audio(Aud
 
 QString AudioModule::lamp() const
 {
-    return !ready() ? "bad" : cleanMic() ? "on" : "off";
+    return ready() ? "on" : "bad";
 }
 
 QString AudioModule::line() const

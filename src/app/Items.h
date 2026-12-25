@@ -73,8 +73,8 @@ class PlotView : public QQuickPaintedItem
     Q_PROPERTY(QVariantList second MEMBER m_second NOTIFY changed)
     Q_PROPERTY(QColor color MEMBER m_color NOTIFY changed)
     Q_PROPERTY(QColor secondColor MEMBER m_color2 NOTIFY changed)
-    Q_PROPERTY(double top MEMBER m_top NOTIFY changed)      // 0 = by the data
-    Q_PROPERTY(double bottom MEMBER m_bottom NOTIFY changed)
+    Q_PROPERTY(double high MEMBER m_top NOTIFY changed)  // 0 = by the data
+    Q_PROPERTY(double low MEMBER m_bottom NOTIFY changed)
     Q_PROPERTY(bool grid MEMBER m_grid NOTIFY changed)
 
 public:

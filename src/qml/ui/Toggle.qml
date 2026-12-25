@@ -24,10 +24,17 @@ Switch {
             Behavior on color { ColorAnimation { duration: Theme.quick } }
         }
     }
-    contentItem: Column {
-        leftPadding: s.indicator.width + s.spacing
-        Item { width: 1; height: s.hint === "" ? 1 : 0 }
-        Txt { text: s.text; width: s.width - s.indicator.width - s.spacing; wrapMode: Text.Wrap; visible: s.text !== "" }
-        Txt { text: s.hint; dim: true; size: 13; width: s.width - s.indicator.width - s.spacing; wrapMode: Text.Wrap; visible: s.hint !== "" }
+    contentItem: Item {
+        readonly property int shift: s.text === "" ? s.indicator.width : s.indicator.width + s.spacing
+        implicitWidth: shift + Math.max(title.visible ? title.implicitWidth : 0, sub.visible ? Math.min(sub.implicitWidth, 420) : 0)
+        implicitHeight: Math.max(22, col.height)
+        Column {
+            id: col
+            x: parent.shift
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - x
+            Txt { id: title; text: s.text; width: parent.width; wrapMode: Text.Wrap; visible: text !== "" }
+            Txt { id: sub; text: s.hint; dim: true; size: 13; width: parent.width; wrapMode: Text.Wrap; visible: text !== "" }
+        }
     }
 }

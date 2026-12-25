@@ -63,6 +63,7 @@ int main(int argc, char **argv)
     font.setPixelSize(14);
     QApplication::setFont(font);
 
+    QIcon::setFallbackThemeName("hicolor");
     App root;
     root.listen();
 

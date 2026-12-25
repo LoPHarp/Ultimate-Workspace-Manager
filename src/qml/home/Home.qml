@@ -8,15 +8,15 @@ Item {
     readonly property int sideWidth: Math.min(312, Math.max(256, width * 0.262))
     readonly property int gap: 7
     readonly property int groupGap: 30
-    readonly property real rowHeight: Math.min(66, (height - 44 - groupGap * 2 - gap * 6) / 8)
-    readonly property real top: (height - (rowHeight * 8 + groupGap * 2 + gap * 6)) / 2
+    readonly property real rowHeight: Math.min(72, (height - 44 - groupGap * 2 - gap * 6) / 8)
+    readonly property real firstY: (height - (rowHeight * 8 + groupGap * 2 + gap * 6)) / 2
     property int hovered: -1
 
-    function rowY(i) { const k = i % 8; return top + groupGap * (k > 3 ? 2 : 1) + k * rowHeight + (k - (k > 3 ? 1 : 0)) * gap }
+    function rowY(i) { const k = i % 8; return firstY + groupGap * (k > 3 ? 2 : 1) + k * rowHeight + (k - (k > 3 ? 1 : 0)) * gap }
 
     // the wires end on a circle around the core
     readonly property var ends: {
-        const list = [], cx = width / 2, cy = core.y + core.height / 2, r = core.width * 0.415
+        const list = [], cx = width / 2, cy = core.y + core.height / 2, r = core.width * 0.352
         App.modules.forEach((m, i) => {
             const left = i < 8, k = i % 8
             const a = (k - 3.5) / 3.5 * 1.02
@@ -77,17 +77,17 @@ Item {
 
     Core {
         id: core
-        width: Math.min(home.width - home.sideWidth * 2 - 90, home.height * 0.60, 560)
+        width: Math.min(home.width - home.sideWidth * 2 - 90, home.height * 0.66, 620)
         height: width
         x: (home.width - width) / 2
-        y: Math.max(4, home.height * 0.40 - height / 2)
+        y: Math.max(4, home.height * 0.385 - height / 2)
     }
 
     Column {
         id: under
         width: home.width - home.sideWidth * 2 - 110
         x: (home.width - width) / 2
-        y: core.y + core.height - 6
+        y: core.y + core.height * 0.93
         spacing: 12
         Txt {
             text: Theme.t(App.profiles.active.name || "")

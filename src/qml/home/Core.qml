@@ -43,8 +43,8 @@ Item {
     }
     property real spin: 0
     // Every frame while a person looks at it, a third of that when the window is in the background.
-    FrameAnimation { running: core.running && Window.active; onTriggered: core.advance(Math.min(0.05, frameTime)) }
-    Timer { running: core.running && !Window.active; interval: 50; repeat: true; onTriggered: core.advance(0.05) }
+    FrameAnimation { running: core.running && core.Window.active; onTriggered: core.advance(Math.min(0.05, frameTime)) }
+    Timer { running: core.running && !core.Window.active; interval: 50; repeat: true; onTriggered: core.advance(0.05) }
 
     DragHandler {
         id: drag

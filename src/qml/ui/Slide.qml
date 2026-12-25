@@ -15,9 +15,9 @@ Slider {
         width: s.width; height: 4; radius: 2
         color: "#262b42"
         Rectangle {
-            readonly property real z: (s.zero - s.from) / (s.to - s.from) * parent.width
+            readonly property real origin: (s.zero - s.from) / (s.to - s.from) * parent.width
             readonly property real v: s.visualPosition * parent.width
-            x: Math.min(z, v); width: Math.abs(v - z); height: parent.height; radius: 2
+            x: Math.min(origin, v); width: Math.abs(v - origin); height: parent.height; radius: 2
             color: s.tint
         }
     }

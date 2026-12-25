@@ -30,8 +30,8 @@ Sheet {
         height: parent.height
         Row {
             width: parent.width; spacing: 14
-            Gauge { width: (parent.width - 14) / 2; title: Theme.t("Процессор"); ico: "cpu"; value: Math.round(page.now.cpu || 0) + "%"; note: page.now.temperature ? Math.round(page.now.temperature) + " °C" : Theme.t("нагрузка %1", page.now.load || ""); plot { values: App.diag.cpu; top: 100; color: Theme.accentText } }
-            Gauge { width: (parent.width - 14) / 2; title: Theme.t("Память"); ico: "memory"; value: Math.round(page.now.memory || 0) + "%"; note: page.now.memoryText || ""; plot { values: App.diag.memory; top: 100; color: Theme.accent2 } }
+            Gauge { width: (parent.width - 14) / 2; title: Theme.t("Процессор"); ico: "cpu"; value: Math.round(page.now.cpu || 0) + "%"; note: page.now.temperature ? Math.round(page.now.temperature) + " °C" : Theme.t("нагрузка %1", page.now.load || ""); plot { values: App.diag.cpu; high: 100; color: Theme.accentText } }
+            Gauge { width: (parent.width - 14) / 2; title: Theme.t("Память"); ico: "memory"; value: Math.round(page.now.memory || 0) + "%"; note: page.now.memoryText || ""; plot { values: App.diag.memory; high: 100; color: Theme.accent2 } }
         }
         Row {
             width: parent.width; spacing: 14
