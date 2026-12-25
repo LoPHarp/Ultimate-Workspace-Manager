@@ -89,6 +89,8 @@ public:
     Q_INVOKABLE void remove(const QString &name);
     Q_INVOKABLE void clear();
     Q_INVOKABLE void open(const QString &name);
+    // For a drag: the file, and for a short text the text itself
+    Q_INVOKABLE QVariantMap mime(const QString &name) const;
     Q_INVOKABLE void saveAll(const QString &folder);
 
 signals:

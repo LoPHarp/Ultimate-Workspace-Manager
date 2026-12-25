@@ -126,7 +126,7 @@ Window {
 
     ScratchPad {}
     HudWindow {}
-    CalcFlash {}
+    Flash { mainActive: win.visible && win.active }
     PocketEdge {}
     ScreenCrop { alone: !win.visible }
     ProfileOsd { mainVisible: win.visible && win.active && win.page === "home" }

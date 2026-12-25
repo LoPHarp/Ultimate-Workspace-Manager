@@ -10,11 +10,10 @@ Rectangle {
     border.color: hov.hovered ? Theme.accentLine : Theme.line
     HoverHandler { id: hov; cursorShape: Qt.OpenHandCursor }
 
-    Drag.active: drag.active
     Drag.dragType: Drag.Automatic
     Drag.supportedActions: Qt.CopyAction
-    Drag.mimeData: ({ "text/uri-list": modelData.url + "\r\n" })
-    DragHandler { id: drag; target: null; onActiveChanged: if (active) item.grabToImage(r => { item.Drag.imageSource = r.url }) }
+    DragHandler { id: drag; target: null; onActiveChanged: { if (active) item.Drag.mimeData = App.pocket.mime(item.modelData.name); item.Drag.active = active } }
+    Connections { target: hov; function onHoveredChanged() { if (hov.hovered) item.grabToImage(r => { item.Drag.imageSource = r.url }) } }
     TapHandler { onDoubleTapped: App.pocket.open(item.modelData.name) }
 
     Item {

@@ -303,6 +303,16 @@ void PocketModule::clear()
     emit stateChanged();
 }
 
+QVariantMap PocketModule::mime(const QString &name) const
+{
+    const QString path = m_pocket.dir() + "/" + name;
+    QVariantMap m{{"text/uri-list", QString::fromUtf8(QUrl::fromLocalFile(path).toEncoded()) + "\r\n"}};
+    QFile f(path);
+    if (name.endsWith(".txt") && f.size() < 65536 && f.open(QIODevice::ReadOnly))
+        m["text/plain"] = QString::fromUtf8(f.readAll());
+    return m;
+}
+
 void PocketModule::open(const QString &name)
 {
     QDesktopServices::openUrl(QUrl::fromLocalFile(m_pocket.dir() + "/" + name));

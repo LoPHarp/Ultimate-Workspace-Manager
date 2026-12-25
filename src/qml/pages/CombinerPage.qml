@@ -14,7 +14,7 @@ Sheet {
         Btn { text: Theme.t("Скопировать всё"); ico: "copy"; kind: "primary"; enabled: !!page.info.files; onClicked: App.combiner.copy() }
     ]
 
-    DropArea { anchors.fill: parent; onDropped: d => { if (d.hasUrls) App.combiner.root = d.urls[0] } }
+    DropCopy { anchors.fill: parent; onDropped: d => { if (d.hasUrls) App.combiner.root = d.urls[0] } }
 
     Panel {
         id: left

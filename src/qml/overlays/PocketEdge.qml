@@ -8,25 +8,32 @@ Window {
     readonly property bool toLeft: App.pocket.side === "left"
     readonly property rect area: Qt.rect(Screen.virtualX, Screen.virtualY, Screen.width, Screen.height)
     readonly property int shelf: 258
-    width: open ? shelf : 5
-    height: open ? Math.min(560, area.height * 0.66) : area.height * 0.34
-    x: toLeft ? area.x : area.x + area.width - width
-    y: area.y + (area.height - height) / 2
     visible: App.pocket.edge || open
+    transientParent: null
     flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | (open ? 0 : Qt.WindowDoesNotAcceptFocus)
     color: "transparent"
     title: Theme.t("Карман")
 
     Connections { target: App; function onTogglePocket() { edge.open = !edge.open; if (edge.open) hold.stop() } }
     Timer { id: hold; interval: 900; onTriggered: if (!drop.containsDrag && !inside.hovered) edge.open = false }
-    onOpenChanged: if (open) slide.restart()
+    // By hand, not by bindings: the window manager answers with sizes of its own and breaks them.
+    function place() {
+        width = open ? shelf : 5
+        height = open ? Math.min(560, area.height * 0.66) : area.height * 0.34
+        x = toLeft ? area.x : area.x + area.width - width
+        y = area.y + (area.height - height) / 2
+    }
+    onAreaChanged: place()
+    onToLeftChanged: place()
+    onOpenChanged: { place(); if (open) slide.restart() }
+    Component.onCompleted: place()
 
-    DropArea {
+    DropCopy {
         id: drop
         anchors.fill: parent
         onEntered: { edge.open = true; hold.stop() }
         onExited: hold.restart()
-        onDropped: d => { if (d.hasUrls) App.pocket.add(d.urls); else if (d.hasText) App.pocket.addText(d.text); d.accept(Qt.CopyAction); hold.interval = 1600; hold.restart() }
+        onDropped: d => { if (d.hasUrls) App.pocket.add(d.urls); else if (d.hasText) App.pocket.addText(d.text); hold.interval = 1600; hold.restart() }
     }
     Rectangle {
         visible: !edge.open

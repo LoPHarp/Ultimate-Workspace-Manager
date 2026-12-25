@@ -10,7 +10,7 @@ Sheet {
         FolderBtn { folder: false; text: Theme.t("Картинка"); ico: "image"; filters: [Theme.t("Картинки") + " (*.png *.jpg *.jpeg *.webp *.bmp)"]; onChosen: p => App.ocr.openImage(p) },
         Btn { text: Theme.t("Выделить на экране"); ico: "selection"; kind: "primary"; enabled: App.ocr.available; onClicked: App.ocr.trigger() }
     ]
-    DropArea { anchors.fill: parent; onDropped: d => { if (d.hasUrls) App.ocr.openImage(d.urls[0]) } }
+    DropCopy { anchors.fill: parent; onDropped: d => { if (d.hasUrls) App.ocr.openImage(d.urls[0]) } }
 
     Panel {
         id: left

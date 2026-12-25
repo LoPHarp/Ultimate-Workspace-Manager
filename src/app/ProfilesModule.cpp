@@ -16,6 +16,9 @@
 #include <csignal>
 #include <unistd.h>
 #endif
+#ifdef Q_OS_LINUX
+#include <sys/prctl.h>
+#endif
 
 static uint myUid()
 {
@@ -41,7 +44,7 @@ ProfilesModule::~ProfilesModule()
 {
     for (const Server &s : std::as_const(m_servers)) {
         s.process->disconnect(this);
-        s.process->terminate();
+        stopServer(int(s.process->processId()));
         if (!s.process->waitForFinished(1500))
             s.process->kill();
     }
@@ -247,6 +250,12 @@ void ProfilesModule::switchTo(const QString &id)
             if (!p.discordDetails.isEmpty())
                 setStep(addStep("discord-logo", tr_("Discord: %1", tr_(p.discordDetails.toUtf8()))), "ok");
         }
+        // Servers of the profile that is being left go down, unless the new one needs them too.
+        for (const Server &s : std::as_const(m_servers))
+            if (std::none_of(p.launch.begin(), p.launch.end(), [&s](const LaunchItem &i) { return i.enabled && i.type == "server" && paths::expand(i.target) == s.command; })) {
+                setStep(addStep("plugs", tr_("Останавливаю сервер: %1", s.title)), "ok");
+                stopServer(int(s.process->processId()));
+            }
         launch(p);
     });
 }
@@ -263,8 +272,10 @@ void ProfilesModule::launch(const Profile &p)
         ++m_pending;
         QTimer::singleShot(item.delay * 1000 + 60, this, [this, item, row, title] {
             QString error;
-            const bool ok = start(item, &error);
-            setStep(row, ok ? "ok" : "bad", ok ? title : title + ": " + error);
+            const QString program = QProcess::splitCommand(item.target).value(0).section('/', -1);
+            const bool already = item.type == "app" && std::any_of(m_running.begin(), m_running.end(), [&program](const RunningApp &a) { return a.exec.compare(program, Qt::CaseInsensitive) == 0; });
+            const bool ok = already || start(item, &error);
+            setStep(row, ok ? "ok" : "bad", already ? tr_("%1: уже работает", title) : ok ? title : title + ": " + error);
             if (!ok)
                 say(Journal::Bad, title + ": " + error);
             finish();
@@ -327,7 +338,12 @@ bool ProfilesModule::start(const LaunchItem &item, QString *error)
         p->setWorkingDirectory(cwd);
         p->setProcessChannelMode(QProcess::MergedChannels);
 #ifdef Q_OS_UNIX
-        p->setChildProcessModifier([] { ::setsid(); });
+        p->setChildProcessModifier([] {
+            ::setsid();
+#ifdef Q_OS_LINUX
+            ::prctl(PR_SET_PDEATHSIG, SIGTERM);  // not to outlive this program, however it ends
+#endif
+        });
 #endif
         m_servers.append({p, item.title.isEmpty() ? target : item.title, target, {}});
         connect(p, &QProcess::readyRead, this, [this, p] {
@@ -339,7 +355,8 @@ bool ProfilesModule::start(const LaunchItem &item, QString *error)
         connect(p, &QProcess::finished, this, [this, p](int code) {
             for (qsizetype i = 0; i < m_servers.size(); ++i)
                 if (m_servers[i].process == p) {
-                    say(code ? Journal::Bad : Journal::Info, tr_("Сервер «%1» остановился, код %2", m_servers[i].title, code));
+                    const bool asked = p->property("asked").toBool();
+                    say(code && !asked ? Journal::Bad : Journal::Info, asked ? tr_("Сервер «%1» остановлен", m_servers[i].title) : tr_("Сервер «%1» остановился, код %2", m_servers[i].title, code));
                     m_servers.removeAt(i);
                     break;
                 }
@@ -395,8 +412,10 @@ void ProfilesModule::stopServer(int pid)
 {
 #ifdef Q_OS_UNIX
     for (const Server &s : std::as_const(m_servers))
-        if (s.process->processId() == pid)
+        if (pid > 0 && s.process->processId() == pid) {
+            s.process->setProperty("asked", true);
             ::kill(-pid_t(pid), SIGTERM);  // the whole group: a shell script may have children
+        }
 #else
     Q_UNUSED(pid)
 #endif

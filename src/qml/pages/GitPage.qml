@@ -11,7 +11,7 @@ Sheet {
         Item { width: 8; height: 1 },
         FolderBtn { text: Theme.t("Добавить проект"); onChosen: p => App.git.addProject(p) }
     ]
-    DropArea { anchors.fill: parent; onDropped: d => { if (d.hasUrls) d.urls.forEach(u => App.git.addProject(u)) } }
+    DropCopy { anchors.fill: parent; onDropped: d => { if (d.hasUrls) d.urls.forEach(u => App.git.addProject(u)) } }
 
     Item {
         id: left

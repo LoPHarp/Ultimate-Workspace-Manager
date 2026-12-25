@@ -14,7 +14,7 @@ Sheet {
         Btn { text: Theme.t("Из буфера"); ico: "clipboard-text"; kind: "ghost"; onClicked: { if (App.clipboard.items.length) App.sort.setText(App.clipboard.fullText(App.clipboard.items[0].id)) } },
         FolderBtn { folder: false; text: Theme.t("Открыть файл"); onChosen: p => { page.marked = ({}); App.sort.open(p) } }
     ]
-    DropArea { anchors.fill: parent; onDropped: d => { if (d.hasUrls) App.sort.open(d.urls[0]) } }
+    DropCopy { anchors.fill: parent; onDropped: d => { if (d.hasUrls) App.sort.open(d.urls[0]) } }
 
     Panel {
         id: tools

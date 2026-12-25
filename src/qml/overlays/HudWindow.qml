@@ -6,6 +6,7 @@ Window {
     id: hud
     width: 480
     height: Math.min(560, col.height + 74)
+    transientParent: null
     flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
     color: "transparent"
     title: Theme.t("Подсказка по коду")

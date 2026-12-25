@@ -4,6 +4,7 @@ import Uwm.Core
 // Frozen screen: draw a frame around the text to read.
 Window {
     id: w
+    transientParent: null
     flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
     color: "black"
     title: Theme.t("Текст с экрана")

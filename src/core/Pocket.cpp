@@ -69,7 +69,10 @@ QStringList Pocket::add(const QStringList &files, QString *error)
 QString Pocket::addText(const QString &text)
 {
     static const QRegularExpression bad(R"([^\p{L}\p{N} _-]+)");
-    QString title = text.trimmed().section('\n', 0, 0).left(32).remove(bad).trimmed();
+    QString title = text.trimmed().section('\n', 0, 0).left(32);
+    if (title.size() == 32 && title.contains(' '))
+        title = title.section(' ', 0, -2);  // up to a whole word
+    title = title.remove(bad).trimmed();
     const QString name = freeName((title.isEmpty() ? tr_("Текст") : title) + ".txt");
     QFile f(m_dir + "/" + name);
     if (!f.open(QIODevice::WriteOnly))

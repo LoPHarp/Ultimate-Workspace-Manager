@@ -9,6 +9,7 @@ Window {
     width: 420; height: 128
     x: Screen.virtualX + (Screen.width - width) / 2
     y: Screen.virtualY + Screen.height * 0.72
+    transientParent: null
     flags: Qt.ToolTip | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput
     color: "transparent"
     Connections { target: App.profiles; function onSwitched(p) { if (!osd.mainVisible) { osd.info = p; osd.show(); away.restart() } } }

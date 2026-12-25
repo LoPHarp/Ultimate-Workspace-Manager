@@ -60,7 +60,7 @@ Sheet {
             FolderBtn { small: true; text: Theme.t("Сохранить всё"); enabled: App.pocket.items.length > 0; onChosen: p => App.pocket.saveAll(p) },
             Btn { small: true; ico: "trash"; text: Theme.t("Опустошить"); enabled: App.pocket.items.length > 0; onClicked: App.pocket.clear() }
         ]
-        DropArea { id: drop; anchors.fill: parent; onDropped: d => { if (d.hasUrls) App.pocket.add(d.urls); else if (d.hasText) App.pocket.addText(d.text) } }
+        DropCopy { id: drop; anchors.fill: parent; onDropped: d => { if (d.hasUrls) App.pocket.add(d.urls); else if (d.hasText) App.pocket.addText(d.text) } }
         Item {
             anchors.fill: parent
             Empty { visible: !App.pocket.items.length; ico: "tray-arrow-down"; title: Theme.t("Карман пуст"); hint: Theme.t("Бросьте файлы прямо сюда или к краю экрана.") }

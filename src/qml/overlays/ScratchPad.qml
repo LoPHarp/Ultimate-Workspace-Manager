@@ -7,6 +7,7 @@ Window {
     width: App.option("scratchW", 620)
     height: App.option("scratchH", 380)
     minimumWidth: 380; minimumHeight: 220
+    transientParent: null
     flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
     color: "transparent"
     title: Theme.t("Блокнот")
