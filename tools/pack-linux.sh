@@ -10,6 +10,10 @@ mkdir -p "$out"/{bin,lib/fallback,lib/qt6/plugins,lib/qt6/qml/QtQuick/Controls,s
 cp "$build/src/uwm" "$out/bin/"
 cp -r "$here/scripts" "$out/share/uwm/" && rm -rf "$out/share/uwm/scripts/__pycache__"
 cp "$here/assets/images/icon.png" "$out/share/icons/uwm.png"
+# the languages for reading text off the screen go inside (Apache-2.0, tesseract-ocr/tessdata_fast)
+tess=${TESSDATA:-/usr/share/tesseract-ocr/5/tessdata}
+mkdir -p "$out/share/uwm/tessdata"
+cp "$tess"/{eng,rus,ukr}.traineddata "$out/share/uwm/tessdata/"
 printf '[Paths]\nPrefix=..\nPlugins=lib/qt6/plugins\nQmlImports=lib/qt6/qml\n' > "$out/bin/qt.conf"
 
 plugins=$qt/lib/qt6/plugins

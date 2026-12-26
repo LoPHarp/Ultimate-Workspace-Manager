@@ -558,6 +558,14 @@ void HudModule::askScript(const QString &text)
 
 // ---------------------------------------------------------------- ocr
 
+// Language files that travel with the program, so that Russian and Ukrainian work
+// where the system has only English. Empty when there are none.
+static QStringList tessdata()
+{
+    const QString dir = QCoreApplication::applicationDirPath() + "/../share/uwm/tessdata";
+    return QFile::exists(dir + "/eng.traineddata") ? QStringList{"--tessdata-dir", dir} : QStringList();
+}
+
 OcrModule::OcrModule(Desktop *desktop, ScratchModule *scratch, QObject *parent) : Module("ocr", parent), m_scratch(scratch), m_desktop(desktop)
 {
     const QString tesseract = shell::tesseract();
@@ -571,7 +579,7 @@ OcrModule::OcrModule(Desktop *desktop, ScratchModule *scratch, QObject *parent) 
                 m_languages.append(l.trimmed());
         emit stateChanged();
     });
-    p->start(tesseract, {"--list-langs"});
+    p->start(tesseract, tessdata() << "--list-langs");
 }
 
 QString OcrModule::line() const
@@ -694,7 +702,7 @@ void OcrModule::recognize(const QImage &image)
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     env.insert("OMP_THREAD_LIMIT", "1");
     p->setProcessEnvironment(env);
-    p->start(shell::tesseract(), {dir->filePath("in.png"), "-", "-l", language(), "--psm", "6"});
+    p->start(shell::tesseract(), tessdata() << dir->filePath("in.png") << "-" << "-l" << language() << "--psm" << "6");
 }
 
 void OcrModule::parse(const QString &raw)

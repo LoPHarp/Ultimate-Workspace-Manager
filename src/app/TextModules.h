@@ -204,7 +204,7 @@ public:
     QString line() const override;
     bool available() const { return !m_languages.isEmpty(); }
     QStringList languages() const { return m_languages; }
-    QString language() const { return setting("ocr.lang", "eng").toString(); }
+    QString language() const { return setting("ocr.lang", m_languages.contains("rus") ? "eng+rus" : "eng").toString(); }
     void setLanguage(const QString &l);
     QString kind() const { return m_kind; }
     QString text() const { return m_text; }
