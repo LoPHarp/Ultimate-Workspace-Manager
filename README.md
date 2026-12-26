@@ -1,10 +1,35 @@
+<div align="center">
+
+**English** · [Русский](README.ru.md)
+
+<img src="media/logo.png" width="96" alt="">
+
 # Ultimate Workspace Manager
 
-![The deck: sixteen modules wired to the active profile](docs/screens/deck.webp)
+**One desktop program instead of a dozen small ones.**
 
-One desktop program instead of a dozen small ones. It switches the whole workplace between coding, study and games, keeps a clean copy of the microphone, guards uncommitted work, reads text off the screen and answers from any window by a hotkey.
+![C++20](https://img.shields.io/badge/C%2B%2B20-6c6cf0?style=flat-square&labelColor=12121f)
+![Qt 6 Quick](https://img.shields.io/badge/Qt_6-Quick-6c6cf0?style=flat-square&labelColor=12121f)
+![libsodium](https://img.shields.io/badge/libsodium-6c6cf0?style=flat-square&labelColor=12121f)
+![RNNoise](https://img.shields.io/badge/RNNoise-6c6cf0?style=flat-square&labelColor=12121f)
+![Linux | Windows](https://img.shields.io/badge/Linux_|_Windows-6c6cf0?style=flat-square&labelColor=12121f)
 
-C++20, Qt 6 Quick, no web view. Linux (KDE Plasma, Wayland and X11). Russian, Ukrainian and English.
+<img src="media/en/demo.webp" width="100%" alt="Switching profiles, studio sound, Discord status, text from the screen and a neural net learning">
+
+[Full quality video](media/en/demo.mp4) · all data in the video and pictures is made up
+
+**[Download for Linux or Windows](https://github.com/LoPHarp/Ultimate-Workspace-Manager/releases/latest)**
+
+</div>
+
+## Why
+
+It switches the whole workplace between coding, study and games, keeps a clean copy of the microphone, guards uncommitted work, reads text off the screen and answers from any window by a hotkey. C++20 and Qt 6 Quick, no web view. Linux (KDE Plasma, Wayland and X11) and Windows. Russian, Ukrainian and English inside.
+
+| | |
+| --- | --- |
+| ![](media/en/deck.webp) | ![](media/en/sound.webp) |
+| ![](media/en/neural.webp) | ![](media/en/diag.webp) |
 
 ## Profiles
 
