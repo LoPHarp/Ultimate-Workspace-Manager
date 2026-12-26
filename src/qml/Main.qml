@@ -54,6 +54,10 @@ Window {
         property size size: Qt.size(width, height)
         property point lamp: win.page === "home" ? Qt.point(0.5 + side.width / win.width / 2, 0.44) : Qt.point(0.86, -0.04)
         property real power: win.page === "home" ? 1.0 : 0.85
+        property real time: 0
+        property color second: Theme.accent2
+        // twenty steps a second are enough for light this slow, and none while nobody looks
+        Timer { interval: 50; repeat: true; running: Theme.motion && win.visible && win.visibility !== Window.Minimized && win.active; onTriggered: parent.time += 0.05 }
         Behavior on lamp { PropertyAnimation { duration: Theme.motion ? 700 : 0; easing.type: Easing.InOutCubic } }
         fragmentShader: "qrc:/shaders/room.frag.qsb"
     }

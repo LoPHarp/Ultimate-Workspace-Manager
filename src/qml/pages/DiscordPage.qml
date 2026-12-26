@@ -104,6 +104,23 @@ Sheet {
                 Toggle { text: Theme.t("Таймер"); checked: page.a.timer !== false; onToggled: App.discord.set("timer", checked) }
                 Btn { small: true; text: Theme.t("С нуля"); onClicked: App.discord.restartTimer(0) }
                 Btn { small: true; text: Theme.t("Уже 8 часов"); onClicked: App.discord.restartTimer(8 * 60 + 17) }
+                // any time that has "already passed": hours, or hours:minutes
+                Row {
+                    spacing: 8
+                    Txt { text: Theme.t("Уже прошло"); size: 13; dim: true; height: 30 }
+                    Field {
+                        id: passed
+                        width: 92; height: 30; mono: true; placeholderText: Theme.t("ч:мм")
+                        onTextEdited: wrong = false
+                        onAccepted: apply()
+                        function apply() {
+                            const m = /^\s*(\d{1,5})(?:\s*[:.]\s*([0-5]?\d))?\s*$/.exec(text)
+                            wrong = !m
+                            if (m) App.discord.restartTimer(Number(m[1]) * 60 + Number(m[2] || 0))
+                        }
+                    }
+                    Btn { small: true; text: Theme.t("Поставить"); enabled: passed.text !== ""; onClicked: passed.apply() }
+                }
                 Toggle { text: Theme.t("Менять подпись вместе с профилем"); checked: App.discord.follow; onToggled: App.discord.follow = checked }
             }
         }
