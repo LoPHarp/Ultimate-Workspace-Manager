@@ -7,6 +7,8 @@ Item {
     // the body that goes, the one that comes and how far the change is
     property real shapeFrom: 0
     property real shapeTo: App.profiles.active.shape || 0
+    property color accent: Theme.accent
+    property color accent2: Theme.accent2
     property real morph: 1
     property real shown: -1
     onShapeToChanged: {
@@ -47,8 +49,8 @@ Item {
         property real beat: core.beat
         property real energy: core.energy
         property real kick: core.kick
-        property color accent: Theme.accent
-        property color accent2: Theme.accent2
+        property color accent: core.accent
+        property color accent2: core.accent2
         property vector4d flash: Qt.vector4d(core.flashColor.r, core.flashColor.g, core.flashColor.b, core.flashPower)
         property vector2d tilt: Qt.vector2d(0, 0)
         fragmentShader: "qrc:/shaders/core.frag.qsb"

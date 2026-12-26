@@ -67,6 +67,7 @@ Item {
                     Toggle { width: parent.width; text: Theme.t("Запускать вместе с компьютером"); hint: Theme.t("Окно не откроется, программа будет ждать в трее"); checked: App.autostart; onToggled: App.autostart = checked }
                     Toggle { width: parent.width; text: Theme.t("При закрытии прятаться в трей"); hint: Theme.t("Иначе горячие клавиши перестанут работать"); checked: App.toTray; onToggled: App.toTray = checked }
                     Toggle { width: parent.width; text: Theme.t("Живые эффекты"); hint: Theme.t("Выключите, если компьютер слабый или работает от батареи"); checked: App.motion; onToggled: App.motion = checked }
+                    Btn { ico: "play-circle"; text: Theme.t("Демо-режим"); hint: Theme.t("Программа сама покажет фигуры и эффекты. Данные выдуманные, на компьютере ничего не меняется."); onClicked: page.Window.window.demo = true }
                 }
             }
             Panel {

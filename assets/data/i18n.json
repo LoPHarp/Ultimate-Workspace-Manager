@@ -832,5 +832,8 @@
 "Выход": ["Output", "Вихід"],
 "Шум комнаты %1 dB, голос %2 dB. Порог, сжатие и усиление выставлены.": ["Room noise %1 dB, voice %2 dB. Gate, compression and gain are set.", "Шум кімнати %1 dB, голос %2 dB. Поріг, стиснення й підсилення виставлені."],
 "Микрофон настроен автоматически": ["The microphone was set up automatically", "Мікрофон налаштовано автоматично"],
-"Голос почти не слышен над шумом (шум %1 dB, голос %2 dB). Проверьте, тот ли микрофон выбран, и говорите ближе.": ["The voice barely stands out from the noise (noise %1 dB, voice %2 dB). Check that the right microphone is chosen and speak closer.", "Голос майже не чути над шумом (шум %1 dB, голос %2 dB). Перевірте, чи той мікрофон вибрано, і говоріть ближче."]
+"Голос почти не слышен над шумом (шум %1 dB, голос %2 dB). Проверьте, тот ли микрофон выбран, и говорите ближе.": ["The voice barely stands out from the noise (noise %1 dB, voice %2 dB). Check that the right microphone is chosen and speak closer.", "Голос майже не чути над шумом (шум %1 dB, голос %2 dB). Перевірте, чи той мікрофон вибрано, і говоріть ближче."],
+"Демо-режим": ["Demo mode", "Демо-режим"],
+"Программа сама покажет фигуры и эффекты. Данные выдуманные, на компьютере ничего не меняется.": ["The program shows its figures and effects by itself. The data is made up, nothing changes on the computer.", "Програма сама покаже фігури та ефекти. Дані вигадані, на комп’ютері нічого не змінюється."],
+"Демо. Esc или щелчок, чтобы выйти": ["Demo. Esc or a click to leave", "Демо. Esc або клацання, щоб вийти"]
 }

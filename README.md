@@ -12,14 +12,14 @@ C++20, Qt 6 Quick, no web view. Linux (KDE Plasma, Wayland and X11). Russian, Uk
 | --- | --- | --- |
 | ![](docs/screens/deck.webp) | ![](docs/screens/deck-study.webp) | ![](docs/screens/deck-gaming.webp) |
 
-A profile is a JSON file: what to start, what to close, which sound output and microphone preset to use, what Discord should say. `Ctrl+Alt+1…9` switches it. The colour of the interface and the shape of the core in the middle change with the profile, so one glance tells where you are.
+A profile is a JSON file: what to start, what to close, which sound output and microphone preset to use, what Discord should say. `Ctrl+Alt+1…9` switches it. The colour of the interface and the shape of the core in the middle change with the profile: eight colours, each with its own figure. The core moves to the music and warms up with the processor, and Settings has a demo mode that shows it all on its own.
 
 ## Modules
 
 | Module | What it does |
 | --- | --- |
 | **Profiles** | Starts programs, folders and local servers. Smart Kill closes everything outside of the profile's own list: it asks politely first, and it never touches system processes. |
-| **Sound and mic** | Outputs, volume per program, and a virtual microphone "UWM Clean Mic": low cut, RNNoise, gate, EQ, compressor, limiter. The preset follows the program that listens. |
+| **Sound and mic** | Outputs, volume per program, and a virtual microphone "UWM Clean Mic": low cut, RNNoise, gate, EQ, compressor, limiter. A studio view has a draggable equalizer curve and meters, and one button sets the microphone up by listening to the room and the voice. The preset follows the program that listens. |
 | **Discord status** | Rich Presence with any text, button and timer. |
 | **Notepad on top** | `Ctrl+Alt+Space` puts a translucent note over everything, Esc hides it. |
 | **Code combiner** | Ticked files become one text with a tree on top, ready for a review or a chat. Understands `.gitignore`, can hand the job to your own Python script. |

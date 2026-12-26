@@ -132,6 +132,13 @@ Window {
         }
     }
 
+    property bool demo: false
+    Loader {
+        anchors.fill: parent
+        active: win.demo
+        sourceComponent: Demo { onClosed: win.demo = false }
+    }
+
     Rectangle { anchors.fill: parent; color: "transparent"; border.color: Theme.fade(Theme.accent, win.active ? 0.55 : 0.25); visible: win.visibility !== Window.Maximized }
 
     Toasts { id: toasts; x: stage.x; width: stage.width; anchors.bottom: parent.bottom }
