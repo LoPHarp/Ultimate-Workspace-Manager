@@ -109,17 +109,27 @@ Sheet {
                     spacing: 8
                     Txt { text: Theme.t("Уже прошло"); size: 13; dim: true; height: 30 }
                     Field {
+                        id: days
+                        width: 58; height: 30; mono: true; placeholderText: "0"; inputMethodHints: Qt.ImhDigitsOnly
+                        onTextEdited: wrong = false
+                        onAccepted: passed.apply()
+                    }
+                    Txt { text: Theme.t("дн."); size: 13; dim: true; height: 30 }
+                    Field {
                         id: passed
                         width: 92; height: 30; mono: true; placeholderText: Theme.t("ч:мм")
                         onTextEdited: wrong = false
                         onAccepted: apply()
+                        // either of the two fields may stay empty
                         function apply() {
-                            const m = /^\s*(\d{1,5})(?:\s*[:.]\s*([0-5]?\d))?\s*$/.exec(text)
+                            const d = /^\s*(\d{0,4})\s*$/.exec(days.text)
+                            const m = /^\s*(?:(\d{1,5})(?:\s*[:.]\s*([0-5]?\d))?)?\s*$/.exec(text)
+                            days.wrong = !d
                             wrong = !m
-                            if (m) App.discord.restartTimer(Number(m[1]) * 60 + Number(m[2] || 0))
+                            if (d && m && (days.text.trim() || text.trim())) App.discord.restartTimer((Number(d[1]) * 24 + Number(m[1] || 0)) * 60 + Number(m[2] || 0))
                         }
                     }
-                    Btn { small: true; text: Theme.t("Поставить"); enabled: passed.text !== ""; onClicked: passed.apply() }
+                    Btn { small: true; text: Theme.t("Поставить"); enabled: passed.text !== "" || days.text !== ""; onClicked: passed.apply() }
                 }
                 Toggle { text: Theme.t("Менять подпись вместе с профилем"); checked: App.discord.follow; onToggled: App.discord.follow = checked }
             }
