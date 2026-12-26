@@ -46,14 +46,20 @@ Item {
     }
     Connections {
         target: App.profiles
-        function onSwitched(p) { if (home.visible) { wires.wave(); core.hit(0) } }
+        function onSwitched(p) {
+            if (!home.visible) return
+            wires.wave(); core.hit(0)
+            for (let i = 0; i < rows.count; i++) rows.itemAt(i).cipher()
+        }
     }
 
     Repeater {
+        id: rows
         model: App.modules
         ModuleRow {
             required property int index
             info: modelData
+            order: index % 8
             mirrored: index >= 8
             x: index < 8 ? 22 : home.width - 22 - width
             y: home.rowY(index)
@@ -89,8 +95,8 @@ Item {
         x: (home.width - width) / 2
         y: core.y + core.height * 0.93
         spacing: 12
-        Txt {
-            text: Theme.t(App.profiles.active.name || "")
+        Cipher {
+            value: Theme.t(App.profiles.active.name || "")
             head: true; size: 38
             color: "#ffffff"
             anchors.horizontalCenter: parent.horizontalCenter

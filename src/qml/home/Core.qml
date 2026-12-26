@@ -4,13 +4,29 @@ import Uwm.Core
 // The body in the middle of the home screen.
 Item {
     id: core
-    property real shape: App.profiles.active.shape || 0
+    // the body that goes, the one that comes and how far the change is
+    property real shapeFrom: 0
+    property real shapeTo: App.profiles.active.shape || 0
+    property real morph: 1
+    property real shown: -1
+    onShapeToChanged: {
+        if (shown < 0) return
+        shapeFrom = shown
+        shown = shapeTo
+        change.restart()
+    }
+    Component.onCompleted: { shapeFrom = shapeTo; shown = shapeTo }
+    NumberAnimation { id: change; target: core; property: "morph"; from: 0; to: 1; duration: Theme.motion ? 1300 : 0; easing.type: Easing.InOutCubic }
+    // load of the processor above the usual warms the body up
+    property real heat: Math.max(0, Math.min(1, ((App.diag.now.cpu || 0) - 25) / 65))
+    Behavior on heat { NumberAnimation { duration: 2500 } }
+    property real beat: 0
+    property real usual: 0
     property real energy: 0
     property color flashColor: Theme.accent
     property real flashPower: 0
     property real kick: 1
     readonly property bool running: visible && Theme.motion && Window.window && Window.window.visible && Window.window.visibility !== Window.Minimized
-    Behavior on shape { NumberAnimation { duration: Theme.motion ? 1300 : 0; easing.type: Easing.InOutCubic } }
 
     function hit(level) {
         flashColor = Theme.level(level)
@@ -24,7 +40,11 @@ Item {
         id: fx
         anchors.fill: parent
         property real time: 3.2
-        property real shape: core.shape
+        property real shapeFrom: core.shapeFrom
+        property real shapeTo: core.shapeTo
+        property real morph: core.morph
+        property real heat: core.heat
+        property real beat: core.beat
         property real energy: core.energy
         property real kick: core.kick
         property color accent: Theme.accent
@@ -34,7 +54,12 @@ Item {
         fragmentShader: "qrc:/shaders/core.frag.qsb"
     }
     function advance(dt) {
-        fx.time += dt
+        fx.time += dt * (1 + heat * 1.6)
+        // a hit is a jump of the loudness above what it usually is
+        const peak = App.audio.peak
+        if (peak > 0.08 && peak > usual * 1.35 && beat < 0.4) { beat = 1; if (peak > 0.3) ring.restart() }
+        usual += (peak - usual) * Math.min(1, dt * 3)
+        beat *= Math.exp(-dt * 7)
         const level = Math.min(1, App.audio.peak * 0.9 + flashPower * 0.35)
         energy += (level - energy) * Math.min(1, dt * (level > energy ? 14 : 4))
         if (drag.active) return

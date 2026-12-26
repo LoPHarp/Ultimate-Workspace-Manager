@@ -102,6 +102,36 @@ Window {
         Slot { pageId: "settings"; sourceComponent: SettingsPage {} }
     }
 
+    // a new profile runs through the whole window as a wave of its colour
+    Item {
+        id: surge
+        anchors.fill: parent
+        clip: true
+        visible: run.running
+        property real at: 0
+        readonly property real reach: Math.hypot(width, height) * 1.25
+        property color tint: Theme.accent
+        Repeater {
+            model: 3
+            Rectangle {
+                required property int index
+                readonly property real part: Math.max(0, Math.min(1, surge.at * 1.3 - index * 0.14))
+                width: surge.reach * part; height: width; radius: width / 2
+                x: side.width + (surge.width - side.width - width) / 2
+                y: surge.height * 0.42 - height / 2
+                color: index === 0 ? Theme.fade(surge.tint, 0.10 * (1 - part)) : "transparent"
+                border.width: 10 - index * 3
+                border.color: Theme.fade(surge.tint, (1 - part) * (0.85 - index * 0.22))
+                antialiasing: true
+            }
+        }
+        NumberAnimation { id: run; target: surge; property: "at"; from: 0; to: 1; duration: 1100; easing.type: Easing.OutCubic }
+        Connections {
+            target: App.profiles
+            function onSwitched(p) { if (Theme.motion && win.visible) { surge.tint = p.color || Theme.accent; run.restart() } }
+        }
+    }
+
     Rectangle { anchors.fill: parent; color: "transparent"; border.color: Theme.fade(Theme.accent, win.active ? 0.55 : 0.25); visible: win.visibility !== Window.Maximized }
 
     Toasts { id: toasts; x: stage.x; width: stage.width; anchors.bottom: parent.bottom }

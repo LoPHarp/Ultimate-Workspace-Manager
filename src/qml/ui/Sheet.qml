@@ -10,6 +10,8 @@ Item {
     readonly property var module: info.module || null
     default property alias content: body.data
     property alias actions: tools.data
+    onEnabledChanged: if (enabled) heading.scramble()
+    Connections { target: App.profiles; function onSwitched(p) { if (sheet.enabled) heading.scramble() } }
 
     Item {
         id: head
@@ -29,7 +31,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             anchors.right: tools.left; anchors.rightMargin: 16
             spacing: 1
-            Txt { text: sheet.info.title || ""; head: true; size: 23 }
+            Cipher { id: heading; value: sheet.info.title || ""; head: true; size: 23 }
             Row {
                 spacing: 7
                 Lamp { state_: sheet.module ? sheet.module.lamp : "off"; busy: sheet.module ? sheet.module.busy : false; anchors.verticalCenter: parent.verticalCenter }

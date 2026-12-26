@@ -6,6 +6,8 @@ Item {
     required property var modelData
     property var info: modelData
     property bool mirrored: false
+    property int order: 0
+    function cipher() { title.scramble() }
     readonly property var module: info.module
     signal opened()
     signal hover(bool on)
@@ -35,7 +37,7 @@ Item {
         anchors.right: parent.right; anchors.rightMargin: row.mirrored ? 12 : 32
         anchors.verticalCenter: parent.verticalCenter
         spacing: 1
-        Txt { text: row.info.title; bold: true; size: 15; width: parent.width; elide: Text.ElideRight }
+        Cipher { id: title; value: row.info.title; delay: row.order * 45; bold: true; size: 15; width: parent.width; elide: Text.ElideRight }
         Txt { text: row.module.line; dim: true; size: 13; width: parent.width; elide: Text.ElideRight }
     }
     Lamp {

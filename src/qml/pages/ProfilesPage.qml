@@ -78,12 +78,14 @@ Sheet {
                         model: ["#7d7bff", "#5aa9ff", "#35d6c0", "#6fe07a", "#ffb84a", "#ff7a45", "#ff4d8f", "#c06bff"]
                         Rectangle {
                             required property string modelData
+                            required property int index
                             width: 28; height: 28; radius: 14
                             color: modelData
                             border.width: page.draft.color === modelData ? 3 : 0
                             border.color: "#ffffff"
                             HoverHandler { cursorShape: Qt.PointingHandCursor }
-                            TapHandler { onTapped: page.change("color", modelData) }
+                            // every colour has its own figure, the row below can still change it
+                            TapHandler { onTapped: { page.change("shape", [0, 3, 4, 5, 1, 6, 2, 7][index]); page.change("color", modelData) } }
                         }
                     }
                 }
@@ -91,7 +93,9 @@ Sheet {
                     width: parent.width; spacing: 12
                     Seg {
                         small: true
-                        options: [{ id: 0, ico: "cube", text: Theme.t("Кристалл") }, { id: 1, ico: "globe-hemisphere-west", text: Theme.t("Сфера") }, { id: 2, ico: "star-four", text: Theme.t("Звезда") }]
+                        options: [{ id: 0, ico: "cube", text: Theme.t("Кристалл") }, { id: 1, ico: "globe-hemisphere-west", text: Theme.t("Сфера") }, { id: 2, ico: "star-four", text: Theme.t("Звезда") },
+                            { id: 3, ico: "infinity", text: Theme.t("Узел") }, { id: 4, ico: "cube-focus", text: Theme.t("Тессеракт") }, { id: 5, ico: "dna", text: Theme.t("Спираль") },
+                            { id: 6, ico: "sun", text: Theme.t("Солнце") }, { id: 7, ico: "diamonds-four", text: Theme.t("Октаэдры") }]
                         value: page.draft.shape
                         onPicked: id => page.change("shape", id)
                     }

@@ -800,5 +800,10 @@
 "В Windows голос чистит бесплатная программа Equalizer APO. Поставьте её, отметьте в ней свой микрофон, и пресеты начнут работать во всех программах.": ["On Windows the voice is cleaned by the free program Equalizer APO. Install it, tick your microphone in it, and the presets will work in every program.", "У Windows голос чистить безкоштовна програма Equalizer APO. Встановіть її, позначте в ній свій мікрофон, і пресети запрацюють у всіх програмах."],
 "Пресет уходит в Equalizer APO и сразу действует во всех программах. Ваши настройки в config.txt остаются.": ["The preset goes to Equalizer APO and works in every program at once. Your own settings in config.txt stay.", "Пресет іде в Equalizer APO й одразу діє в усіх програмах. Ваші налаштування в config.txt залишаються."],
 "Голос обрабатывает сама Windows, спектра здесь нет": ["Windows itself processes the voice, there is no spectrum here", "Голос обробляє сама Windows, спектра тут немає"],
-"Открыть страницу Equalizer APO": ["Open the page of Equalizer APO", "Відкрити сторінку Equalizer APO"]
+"Открыть страницу Equalizer APO": ["Open the page of Equalizer APO", "Відкрити сторінку Equalizer APO"],
+"Узел": ["Knot", "Вузол"],
+"Тессеракт": ["Tesseract", "Тесеракт"],
+"Спираль": ["Helix", "Спіраль"],
+"Солнце": ["Sun", "Сонце"],
+"Октаэдры": ["Octahedra", "Октаедри"]
 }
