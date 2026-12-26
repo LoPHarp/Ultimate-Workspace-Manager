@@ -1,12 +1,12 @@
 <div align="center">
 
-**English** · [Русский](README.ru.md)
+**English** · [Русский](README.ru.md) · [Українська](README.uk.md) · [Ελληνικά](README.el.md)
 
 <img src="media/logo.png" width="96" alt="">
 
 # Ultimate Workspace Manager
 
-**One desktop program instead of a dozen small ones.**
+**One desktop program instead of a dozen small ones: profiles for work, study and games, a clean microphone, guards for your projects, text from the screen and your own neural net.**
 
 ![C++20](https://img.shields.io/badge/C%2B%2B20-6c6cf0?style=flat-square&labelColor=12121f)
 ![Qt 6 Quick](https://img.shields.io/badge/Qt_6-Quick-6c6cf0?style=flat-square&labelColor=12121f)
@@ -14,63 +14,54 @@
 ![RNNoise](https://img.shields.io/badge/RNNoise-6c6cf0?style=flat-square&labelColor=12121f)
 ![Linux | Windows](https://img.shields.io/badge/Linux_|_Windows-6c6cf0?style=flat-square&labelColor=12121f)
 
-<img src="media/en/demo.webp" width="100%" alt="Switching profiles, studio sound, Discord status, text from the screen and a neural net learning">
+<img src="media/en/demo.webp" width="100%" alt="">
 
-[Full quality video](media/en/demo.mp4) · all data in the video and pictures is made up
+<a href="media/en/demo.mp4">▶ Watch the full video</a>
 
-**[Download for Linux or Windows](https://github.com/LoPHarp/Ultimate-Workspace-Manager/releases/latest)**
+**<a href="https://github.com/LoPHarp/Ultimate-Workspace-Manager/releases/latest">Download for Linux or Windows</a>** · <a href="https://lopharp.github.io/my-site/en/#/works/workspace-manager">Project page</a>
 
 </div>
 
-## Why
-
-It switches the whole workplace between coding, study and games, keeps a clean copy of the microphone, guards uncommitted work, reads text off the screen and answers from any window by a hotkey. C++20 and Qt 6 Quick, no web view. Linux (KDE Plasma, Wayland and X11) and Windows. Russian, Ukrainian and English inside.
-
-| | |
-| --- | --- |
-| ![](media/en/deck.webp) | ![](media/en/sound.webp) |
-| ![](media/en/neural.webp) | ![](media/en/diag.webp) |
-
 ## Profiles
 
-| Coding | Study | Gaming |
-| --- | --- | --- |
-| ![](docs/screens/deck.webp) | ![](docs/screens/deck-study.webp) | ![](docs/screens/deck-gaming.webp) |
+One hotkey (`Ctrl+Alt+1…9`) prepares the computer: starts what is needed, politely closes the rest, switches the sound output, the microphone preset and the Discord status. The colour of the interface and the figure in the middle change with the profile.
 
-A profile is a JSON file: what to start, what to close, which sound output and microphone preset to use, what Discord should say. `Ctrl+Alt+1…9` switches it. The colour of the interface and the shape of the core in the middle change with the profile: eight colours, each with its own figure. The core moves to the music and warms up with the processor, and Settings has a demo mode that shows it all on its own.
+| Deck: every tool on one screen | Studio sound |
+| --- | --- |
+| ![](media/en/deck.webp) | ![](media/en/sound.webp) |
+| **Neural lab** | **Diagnostics** |
+| ![](media/en/neural.webp) | ![](media/en/diag.webp) |
 
-## Modules
+<sub>All data in the pictures and video is made up.</sub>
+
+## What's inside
 
 | Module | What it does |
 | --- | --- |
-| **Profiles** | Starts programs, folders and local servers. Smart Kill closes everything outside of the profile's own list: it asks politely first, and it never touches system processes. |
-| **Sound and mic** | Outputs, volume per program, and a virtual microphone "UWM Clean Mic": low cut, RNNoise, gate, EQ, compressor, limiter. A studio view has a draggable equalizer curve and meters, and one button sets the microphone up by listening to the room and the voice. The preset follows the program that listens. |
-| **Discord status** | Rich Presence with any text, button and timer. |
-| **Notepad on top** | `Ctrl+Alt+Space` puts a translucent note over everything, Esc hides it. |
-| **Code combiner** | Ticked files become one text with a tree on top, ready for a review or a chat. Understands `.gitignore`, can hand the job to your own Python script. |
-| **Clipboard** | Repairs text copied from PDF and terminals, joins the last copies. Keys and passwords never go into the saved history. |
-| **Code hints** | Select `std::lower_bound`, a regular expression, a timestamp, a JWT or a cron line in any program and get a card about it. Works offline. |
-| **Instant math** | Select `150 usd in uah` and the answer replaces it. Units, percents, number systems, graphs. |
-| **Git guard** | No commit for four hours? A copy of the working tree goes to a hidden ref. Branch, index and files stay as they are. |
-| **Downloads** | Sorts by rules, shows the plan first, undoes the last run. |
+| **Profiles** | Starts programs, folders and local servers. Smart Kill closes what is outside the profile's list and never touches system processes. |
+| **Sound and mic** | Outputs, volume per program and a virtual microphone with noise removal, gate, equalizer and compressor. One button sets it up by listening to you. |
+| **Discord status** | Any text, button and timer in Rich Presence. |
+| **Notepad on top** | `Ctrl+Alt+Space` puts a translucent note over everything. |
+| **Code combiner** | Ticked files become one text with a tree on top. |
+| **Clipboard** | Repairs text copied from PDF and terminals. Passwords never get into the history. |
+| **Code hints** | Select `std::lower_bound`, a regex or a cron line anywhere and get a card about it, offline. |
+| **Instant math** | Select `150 usd in uah` and the answer replaces it. |
+| **Git guard** | No commit for hours? A copy of your work goes to a hidden ref, your branch stays as it is. |
+| **Downloads** | Sorts by rules, shows the plan first, can undo. |
 | **File pocket** | Drag a file to the edge of the screen, pull it out in another program. |
-| **CipherSort** | Sorts lists line by line and encrypts them. Files open in [CipherSort 3](https://github.com/LoPHarp/CipherSort) and the other way round. |
-| **Text from screen** | Frames a part of the screen, reads it with Tesseract. A trade chat becomes a table of offers with prices, a log becomes a table by level. |
+| **CipherSort** | Sorts lists and encrypts them, compatible with [CipherSort](https://github.com/LoPHarp/CipherSort). |
+| **Text from screen** | Frame part of the screen and get text. A trade chat becomes a table of offers with prices. |
 | **Updates** | dnf, apt, pacman, zypper, flatpak, snap, npm, pipx and winget behind one button. |
-| **Neural lab** | A network written from scratch learns in front of you, another one made with the same engine reads digits. Chat with a local model through Ollama. |
-| **Diagnostics** | Processor, memory, network, disks, a journal of everything the program did. |
+| **Neural lab** | A network written from scratch learns in front of you, another reads digits. Chat with a local model through Ollama. |
+| **Diagnostics** | Processor, memory, network, disks and a journal of what the program did. |
 
-| | |
-| --- | --- |
-| ![Clean microphone](docs/screens/audio.webp) | ![Git guard](docs/screens/git.webp) |
-| ![Profiles and Smart Kill](docs/screens/profiles.webp) | ![Neural lab](docs/screens/neural.webp) |
-| ![Trade chat read from the screen](docs/screens/ocr.webp) | ![Instant math](docs/screens/calc.webp) |
+## Download and run
 
-All data in the pictures is made up.
+Take the archive for your system from the [latest release](https://github.com/LoPHarp/Ultimate-Workspace-Manager/releases/latest), unpack it and run `start.sh` (Linux) or `WorkspaceManager.exe` (Windows). Nothing gets installed, Qt is inside. Linux needs Ubuntu 24.04, Fedora 39 or newer. For text from the screen install Tesseract (`sudo apt install tesseract-ocr`). The interface speaks Russian, Ukrainian and English.
 
 ## Build
 
-Fedora:
+Fedora (needs Qt 6.5 or newer):
 
 ```
 sudo dnf install cmake ninja-build gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtshadertools-devel \
@@ -81,41 +72,18 @@ ctest --test-dir build
 build/src/uwm
 ```
 
-Needs Qt 6.5 or newer. libsodium 1.0.19 or newer is taken from the system, and where it is older CMake builds its own copy. RNNoise, Tesseract, Git and the language packs of Tesseract are optional: without them only their own module is limited, and it says so.
-
-`tools/pack-linux.sh build <prefix with Qt> out` makes a folder that runs without installing anything.
-
-## Commands
-
-The running copy listens, so any shortcut of the system or a script can use it:
-
-```
-uwm --profile gaming     uwm --scratchpad     uwm --calc
-uwm --page git           uwm --ocr            uwm --hidden
-```
-
 ## How it is built
 
-```
-src/core       logic without a window: calculator, neural net, Git copies, microphone, ciphers
-src/platform   what every system does its own way: sound, global hotkeys, clipboard, screenshots
-src/app        one controller per module, painted items, settings, tray
-src/qml        interface: home, pages, overlays, controls, shaders
-tests          the core and the system layer
-```
-
-- The core on the home screen is a fragment shader: signed distance fields, one pass, no textures. It slows down to 20 frames a second when another window is active and stops when nobody sees it.
-- Global hotkeys go through KGlobalAccel, so they work on Wayland and can be changed in the system settings too.
-- The clean microphone is a PulseAudio null sink with a remapped source. PipeWire speaks the same protocol.
-- Copies of Git guard are commits made with a separate index (`GIT_INDEX_FILE`) and stored in `refs/uwm/wip/<branch>`.
-- Lists are encrypted with Argon2id and XChaCha20-Poly1305 from libsodium. There was no outside audit.
-
-On its own the program goes online for two things: currency rates of the National Bank of Ukraine and the list of updates. The online search for code hints and Discord status start only when switched on.
+- C++20 and Qt 6 Quick, no web view. The figure on the home screen is a shader.
+- Global hotkeys go through KDE, so they work on Wayland and X11.
+- The neural net, its training and the microphone chain are written for this program; noise removal is RNNoise.
+- Lists are encrypted with Argon2id and XChaCha20-Poly1305 (libsodium). There was no outside audit.
+- Online on its own only for currency rates and the list of updates.
 
 ## Windows
 
-The program builds for Windows too: every push is compiled there, tested, started and photographed by [a workflow](.github/workflows/windows.yml). Sound goes through WASAPI, the microphone is cleaned by Equalizer APO, hotkeys and Smart Kill use the Windows API. Hotkeys over other programs did not pass the automatic try yet. It has not been used on a real Windows desktop yet, [docs/WINDOWS.md](docs/WINDOWS.md) says what was checked and what was not.
+The code also builds on Windows, where [every push is compiled and tested](.github/workflows/windows.yml). It has not been used on a real Windows desktop yet: [what was checked](docs/WINDOWS.md).
 
-## Licences of the parts
+## Parts and licences
 
-Qt (LGPL 3), libsodium (ISC), RNNoise (BSD), fonts Russo One, Onest and JetBrains Mono (OFL 1.1), Phosphor icons (MIT). Digits were learned from the MNIST set.
+Qt (LGPL 3), libsodium (ISC), RNNoise (BSD), Tesseract language files (Apache 2.0), fonts Russo One, Onest, JetBrains Mono (OFL 1.1), Phosphor icons (MIT). Digits were learned from the MNIST set.

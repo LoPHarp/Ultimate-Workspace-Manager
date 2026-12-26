@@ -3,7 +3,7 @@ name: Windows
 on:
   workflow_dispatch:
   push:
-    branches: [workspace, main]
+    branches: [main]
     paths: ["src/**", "cmake/**", "tests/**", "assets/**", "scripts/**", "tools/*.ps1", "CMakeLists.txt", ".github/workflows/windows.yml"]
 
 concurrency:

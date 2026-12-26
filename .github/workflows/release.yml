@@ -1,0 +1,89 @@
+name: Release
+
+# Builds the Linux folder and publishes it once for the version in CMakeLists.txt.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["src/**", "cmake/**", "assets/**", "scripts/**", "tools/pack-linux.sh", "CMakeLists.txt", ".github/workflows/release.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: qt
+          create-args: >-
+            -c conda-forge qt6-main qt6-wayland cmake ninja pkg-config patchelf gcc gxx sysroot_linux-64=2.34
+            libsodium rnnoise pulseaudio-client libgl-devel libglx-devel libxkbcommon
+            xorg-libx11 xorg-libxtst xorg-libxi xorg-libxext xorg-xorgproto
+          cache-environment: true
+      - name: Languages for reading text off the screen
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-rus tesseract-ocr-ukr
+      - name: Build and pack
+        shell: micromamba-shell {0}
+        run: |
+          export PKG_CONFIG_PATH=$CONDA_PREFIX/lib/pkgconfig:$CONDA_PREFIX/share/pkgconfig
+          export LDFLAGS="-Wl,-rpath,$CONDA_PREFIX/lib -L$CONDA_PREFIX/lib"
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=$CONDA_PREFIX
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+          bash tools/pack-linux.sh build "$CONDA_PREFIX" out
+          tar -C out -cJf WorkspaceManager-linux-x64.tar.xz WorkspaceManager
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: WorkspaceManager-linux-x64.tar.xz
+
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.*"
+          arch: win64_msvc2022_64
+          modules: qtshadertools
+          cache: true
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Build
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+      - name: Tests
+        run: ctest --test-dir build --output-on-failure
+      - name: Collect the folder
+        shell: pwsh
+        run: |
+          tools\pack-windows.ps1 build out\WorkspaceManager
+          Compress-Archive -Path out\WorkspaceManager -DestinationPath WorkspaceManager-windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: WorkspaceManager-windows-x64.zip
+
+  publish:
+    needs: [linux, windows]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(sed -n 's/^project(.* VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          gh release view "v$v" >/dev/null 2>&1 && { echo "v$v is already published"; exit 0; }
+          mv WorkspaceManager-linux-x64.tar.xz "WorkspaceManager-$v-linux-x64.tar.xz"
+          mv WorkspaceManager-windows-x64.zip "WorkspaceManager-$v-windows-x64.zip"
+          gh release create "v$v" WorkspaceManager-$v-* --target "$GITHUB_SHA" --title "Workspace Manager $v" \
+            --notes "Linux (Ubuntu 24.04, Fedora 39 or newer): unpack and run start.sh. Windows x64: unpack and run WorkspaceManager.exe, not yet used on a real Windows desktop."
