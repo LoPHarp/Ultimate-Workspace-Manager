@@ -25,6 +25,8 @@ AudioModule::AudioModule(QObject *parent) : Module("audio", parent), m_audio(Aud
     m_tick.setInterval(40);
     connect(&m_tick, &QTimer::timeout, this, [this] {
         m_peak = std::max(double(m_audio->outputPeak()), m_peak * 0.82);
+        if (m_autoStage == "silence" || m_autoStage == "voice")
+            listen();
         if (m_page) {
             const auto v = m_audio->micView();
             QVariantList a, b;
@@ -32,7 +34,7 @@ AudioModule::AudioModule(QObject *parent) : Module("audio", parent), m_audio(Aud
                 a.append(x);
             for (float x : v.after)
                 b.append(x);
-            m_meter = {{"in", v.inDb}, {"out", v.outDb}, {"open", v.open}, {"before", a}, {"after", b}};
+            m_meter = {{"in", v.inDb}, {"out", v.outDb}, {"open", v.open}, {"reduction", v.reduction}, {"before", a}, {"after", b}};
         }
         emit meterChanged();
     });
@@ -314,4 +316,75 @@ QString AudioModule::apoConfig() const
 void AudioModule::setWatching(bool page)
 {
     m_page = page;
+}
+
+QVariantList AudioModule::eqCurve(const QVariantList &hz) const
+{
+    std::vector<double> in;
+    for (const QVariant &v : hz)
+        in.push_back(v.toDouble());
+    QVariantList out;
+    for (const double db : MicDsp::response(m_current, in))
+        out.append(db);
+    return out;
+}
+
+void AudioModule::startAuto()
+{
+    m_autoNote.clear();
+    if (!cleanMic())
+        setCleanMic(true);
+    if (!cleanMic()) {
+        m_autoStage = "failed";
+        m_autoNote = tr_("Чистый микрофон не запустился");
+    } else {
+        m_autoStage = "silence";
+        m_silence.clear();
+        m_voice.clear();
+        m_autoPart = 0;
+        m_autoClock.start();
+    }
+    emit autoChanged();
+}
+
+void AudioModule::stopAuto()
+{
+    m_autoStage = "idle";
+    emit autoChanged();
+}
+
+// Three seconds of the room, then six of the voice; the first moments of each are the person getting ready.
+void AudioModule::listen()
+{
+    const bool quiet = m_autoStage == "silence";
+    const qint64 ms = m_autoClock.elapsed(), length = quiet ? 3500 : 6500;
+    if (ms > 500)
+        (quiet ? m_silence : m_voice).push_back(m_audio->micView().inDb);
+    m_autoPart = std::min(1.0, double(ms) / double(length));
+    if (ms >= length) {
+        if (quiet) {
+            m_autoStage = "voice";
+            m_autoPart = 0;
+            m_autoClock.restart();
+        } else {
+            MicSettings s = m_current;
+            double noise = -90, voice = -90;
+            if (s.autoTune(m_silence, m_voice, &noise, &voice)) {
+                m_current = s;
+                for (MicSettings &p : m_presets)
+                    if (p.id == s.id)
+                        p = s;
+                m_audio->setMic(s);
+                savePresets();
+                m_autoStage = "done";
+                m_autoNote = tr_("Шум комнаты %1 dB, голос %2 dB. Порог, сжатие и усиление выставлены.", qRound(noise), qRound(voice));
+                say(Journal::Good, tr_("Микрофон настроен автоматически"));
+                emit presetChanged();
+            } else {
+                m_autoStage = "failed";
+                m_autoNote = tr_("Голос почти не слышен над шумом (шум %1 dB, голос %2 dB). Проверьте, тот ли микрофон выбран, и говорите ближе.", qRound(noise), qRound(voice));
+            }
+        }
+    }
+    emit autoChanged();
 }

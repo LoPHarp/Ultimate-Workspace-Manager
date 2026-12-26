@@ -124,6 +124,37 @@ private slots:
         QVERIFY(hz > 850 && hz < 1200);
         QVERIFY(std::abs(s[size_t(top)] + 6) < 2);
     }
+    void equalizerCurve()
+    {
+        MicSettings s;
+        s.lowCutHz = 100;
+        s.midHz = 1000;
+        s.midDb = 6;
+        const auto r = MicDsp::response(s, {20, 1000, 200});
+        QVERIFY(r[0] < -40);
+        QVERIFY(std::abs(r[1] - 6) < 0.3);
+        QVERIFY(std::abs(r[2]) < 1.5);
+        // the curve shows what the sound really goes through
+        MicDsp d;
+        s.denoise = false;
+        s.gateDb = -90;
+        s.compress = 0;
+        d.setSettings(s);
+        QVERIFY(std::abs(tone(d, 1000, 0.05f) - r[1]) < 0.5);
+    }
+    void automaticSetup()
+    {
+        const std::vector<float> room(60, -55.f), speech(150, -28.f);
+        MicSettings s;
+        QVERIFY(s.autoTune(room, speech));
+        QVERIFY(s.gateDb > -55 && s.gateDb < -35);
+        QVERIFY(s.gainDb > 5 && s.gainDb < 12);
+        QVERIFY(s.denoise && s.compDb > -28 && s.compDb < -15);
+        MicSettings kept;
+        QVERIFY(!kept.autoTune(room, std::vector<float>(150, -53.f)));
+        QCOMPARE(kept.gateDb, MicSettings().gateDb);
+        QCOMPARE(MicSettings::fromJson(s.toJson()).compDb, s.compDb);
+    }
     void apoConfig()
     {
         const QString c = eqapo::config(MicSettings::presets()[0], "Микрофон (HyperX)");

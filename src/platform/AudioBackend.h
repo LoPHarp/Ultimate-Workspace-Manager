@@ -56,7 +56,7 @@ public:
 
     struct MicView
     {
-        float inDb = -90, outDb = -90;
+        float inDb = -90, outDb = -90, reduction = 0;
         bool open = false;
         std::vector<float> before, after;  // spectrum, dB
     };

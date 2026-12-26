@@ -11,6 +11,7 @@ Sheet {
     Component.onCompleted: App.audio.setWatching(shown)
 
     actions: [
+        Toggle { text: Theme.t("Расширенные настройки"); visible: App.audio.ready; checked: App.audio.studio; onToggled: App.audio.studio = checked; anchors.verticalCenter: parent.verticalCenter },
         HotkeyHint { action: "output"; text: Theme.t("Следующий выход"); anchors.verticalCenter: parent.verticalCenter }
     ]
 
@@ -44,7 +45,7 @@ Sheet {
 
     Scroller {
         id: left
-        visible: App.audio.ready
+        visible: App.audio.ready && !App.audio.studio
         width: Math.round(parent.width * 0.42); height: parent.height
         Panel {
             width: parent.width; title: Theme.t("Куда играть"); ico: "speaker-high"
@@ -74,8 +75,19 @@ Sheet {
         }
     }
 
+    // the studio view unfolds over the simple one
+    Loader {
+        anchors.fill: parent
+        active: App.audio.ready && App.audio.studio
+        sourceComponent: Studio {
+            transformOrigin: Item.TopRight
+            NumberAnimation on scale { from: 0.93; to: 1; duration: Theme.motion ? 420 : 0; easing.type: Easing.OutBack }
+            NumberAnimation on opacity { from: 0; to: 1; duration: Theme.motion ? 300 : 0 }
+        }
+    }
+
     Panel {
-        visible: App.audio.ready
+        visible: App.audio.ready && !App.audio.studio
         x: left.width + 16; width: parent.width - x; height: parent.height
         title: Theme.t("Чистый микрофон"); ico: "waveform"
         actions: Toggle { enabled: App.audio.cleanWay !== "needs"; checked: App.audio.cleanMic; onToggled: App.audio.cleanMic = checked }
@@ -120,14 +132,12 @@ Sheet {
                 anchors.bottom: parent.bottom
                 width: parent.width; spacing: 11
                 Row {
-                    spacing: 8
-                    Seg {
-                        options: App.audio.presets.map(p => ({ id: p.id, text: Theme.t(p.name) }))
-                        value: App.audio.preset
-                        onPicked: id => App.audio.usePreset(id)
-                    }
-                    IconBtn { ico: "arrow-counter-clockwise"; size: 36; hint: Theme.t("Вернуть заводские настройки пресета"); onClicked: App.audio.resetPreset() }
+                    width: parent.width; spacing: 8
+                    Presets { width: parent.width - 36 - autoBtn.width - 16 }
+                    Btn { id: autoBtn; small: true; ico: "magic-wand"; text: Theme.t("Настроить само"); visible: App.audio.cleanWay === "virtual"; hint: Theme.t("Послушает комнату и голос и выставит порог, сжатие и усиление"); onClicked: App.audio.startAuto() }
+                    IconBtn { ico: "arrow-counter-clockwise"; size: 30; hint: Theme.t("Вернуть заводские настройки пресета"); onClicked: App.audio.resetPreset() }
                 }
+                AutoSetup { width: parent.width }
                 component Knob: Column {
                     property string label
                     property string key

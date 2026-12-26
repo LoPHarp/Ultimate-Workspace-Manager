@@ -12,7 +12,9 @@
 QJsonObject MicSettings::toJson() const
 {
     return {{"id", id}, {"name", name}, {"gainDb", gainDb}, {"denoise", denoise}, {"lowCutHz", lowCutHz}, {"gateDb", gateDb}, {"bassDb", bassDb},
-            {"midDb", midDb}, {"trebleDb", trebleDb}, {"compress", compress}};
+            {"midDb", midDb}, {"trebleDb", trebleDb}, {"compress", compress},
+            {"bassHz", bassHz}, {"midHz", midHz}, {"midQ", midQ}, {"trebleHz", trebleHz}, {"gateHoldMs", gateHoldMs}, {"compDb", compDb},
+            {"attackMs", attackMs}, {"releaseMs", releaseMs}};
 }
 
 MicSettings MicSettings::fromJson(const QJsonObject &o)
@@ -28,6 +30,14 @@ MicSettings MicSettings::fromJson(const QJsonObject &o)
     s.midDb = o["midDb"].toDouble();
     s.trebleDb = o["trebleDb"].toDouble();
     s.compress = o["compress"].toDouble(0.3);
+    s.bassHz = std::clamp(o["bassHz"].toDouble(180), 60.0, 500.0);
+    s.midHz = std::clamp(o["midHz"].toDouble(1800), 300.0, 5000.0);
+    s.midQ = std::clamp(o["midQ"].toDouble(0.9), 0.3, 6.0);
+    s.trebleHz = std::clamp(o["trebleHz"].toDouble(5500), 2500.0, 14000.0);
+    s.gateHoldMs = std::clamp(o["gateHoldMs"].toDouble(200), 0.0, 1000.0);
+    s.compDb = std::clamp(o["compDb"].toDouble(-18.4), -48.0, 0.0);
+    s.attackMs = std::clamp(o["attackMs"].toDouble(1), 0.2, 50.0);
+    s.releaseMs = std::clamp(o["releaseMs"].toDouble(52), 10.0, 500.0);
     return s;
 }
 
@@ -38,6 +48,10 @@ QList<MicSettings> MicSettings::presets()
         {"telegram", "Telegram", 12, true, 110, -45, -4, 3, 2, 0.6},
         {"clean", "Чистый голос", 4, true, 80, -90, 1, 0, 2, 0.25},
         {"record", "Запись", 0, false, 60, -90, 0, 0, 0, 0.0},
+        {"studio", "Подкаст", 9, true, 75, -55, 2, -1.5, 2.5, 0.55, 140, 450, 1.1, 8000, 250, -24, 4, 120},
+        {"stream", "Стрим", 12, true, 95, -46, 1, 2.5, 3.5, 0.7, 160, 2800, 1.0, 6500, 220, -26, 2, 80},
+        {"noisy", "Шумная комната", 8, true, 140, -38, -3, 3, 0, 0.5, 200, 2200, 0.9, 5500, 120, -22, 1, 60},
+        {"quiet", "Тихий микрофон", 20, true, 90, -55, 0, 2, 2, 0.6, 180, 1800, 0.9, 5500, 300, -34, 2, 100},
     };
 }
 
@@ -101,9 +115,65 @@ void MicDsp::setSettings(const MicSettings &s)
         m_cut1.highpass(s.lowCutHz, 0.541);
         m_cut2.highpass(s.lowCutHz, 1.307);
     }
-    m_bass.shelf(180, s.bassDb, false);
-    m_mid.peak(1800, 0.9, s.midDb);
-    m_treble.shelf(5500, s.trebleDb, true);
+    m_bass.shelf(s.bassHz, s.bassDb, false);
+    m_mid.peak(s.midHz, s.midQ, s.midDb);
+    m_treble.shelf(s.trebleHz, s.trebleDb, true);
+    // one-pole coefficients per sample
+    m_attack = float(std::min(1.0, 1000.0 / (std::max(0.2, s.attackMs) * kRate)));
+    m_release = float(std::min(1.0, 1000.0 / (std::max(1.0, s.releaseMs) * kRate) * 1.04));
+}
+
+double MicDsp::Biquad::magnitudeDb(double hz) const
+{
+    const std::complex<double> z = std::polar(1.0, -2 * std::numbers::pi * hz / kRate);
+    return 20 * std::log10(std::abs((b0 + b1 * z + b2 * z * z) / (1.0 + a1 * z + a2 * z * z)) + 1e-9);
+}
+
+std::vector<double> MicDsp::response(const MicSettings &s, const std::vector<double> &hz)
+{
+    Biquad f[5];
+    if (s.lowCutHz > 0) {
+        f[0].highpass(s.lowCutHz, 0.541);
+        f[1].highpass(s.lowCutHz, 1.307);
+    }
+    f[2].shelf(s.bassHz, s.bassDb, false);
+    f[3].peak(s.midHz, s.midQ, s.midDb);
+    f[4].shelf(s.trebleHz, s.trebleDb, true);
+    std::vector<double> out;
+    for (const double h : hz) {
+        double db = 0;
+        for (const Biquad &b : f)
+            db += b.magnitudeDb(h);
+        out.push_back(db);
+    }
+    return out;
+}
+
+bool MicSettings::autoTune(std::vector<float> silence, std::vector<float> voice, double *noiseDb, double *voiceDb)
+{
+    if (silence.size() < 10 || voice.size() < 10)
+        return false;
+    std::sort(silence.begin(), silence.end());
+    std::sort(voice.begin(), voice.end());
+    const auto at = [](const std::vector<float> &v, double part) { return double(v[size_t(part * double(v.size() - 1))]); };
+    // the noise: what the room stays below most of the time; the voice: its loud half, pauses between words left out
+    const double noise = at(silence, 0.9), loud = at(voice, 0.75);
+    if (noiseDb)
+        *noiseDb = noise;
+    if (voiceDb)
+        *voiceDb = loud;
+    if (loud < noise + 8 || loud < -65)
+        return false;
+    denoise = noise > -68;
+    lowCutHz = noise > -45 ? 120 : 85;
+    gateDb = std::round(std::clamp(std::min(noise + (denoise ? 3 : 7), loud - 14), -75.0, -30.0));
+    compress = 0.5;
+    compDb = std::round(std::clamp(loud + 4, -40.0, -8.0));
+    gainDb = std::round(std::clamp(-18 - loud - 1.5, 0.0, 30.0));
+    attackMs = 2;
+    releaseMs = 100;
+    gateHoldMs = 250;
+    return true;
 }
 
 static float rmsDb(const float *x, int n)
@@ -133,7 +203,7 @@ void MicDsp::process(float *x)
     // Gate: opens at the threshold, holds 200 ms, closes softly.
     if (m_s.gateDb > -89) {
         if (rmsDb(x, kBlock) > m_s.gateDb)
-            m_hold = 20;
+            m_hold = int(m_s.gateHoldMs / 10) + 1;
         else if (m_hold > 0)
             --m_hold;
         const float target = m_hold > 0 ? 1.f : 0.f, step = target > m_gate ? 0.02f : 0.0004f;
@@ -145,13 +215,17 @@ void MicDsp::process(float *x)
         m_gate = 1;
     }
     const float gain = float(std::pow(10, m_s.gainDb / 20)), amount = float(std::clamp(m_s.compress, 0.0, 1.0));
-    const float threshold = 0.12f, ratio = 1 - 0.75f * amount;
+    const float threshold = float(std::pow(10, m_s.compDb / 20)), ratio = 1 - 0.75f * amount;
+    float squeeze = 1;
     for (int i = 0; i < kBlock; ++i) {
         float v = m_treble.run(m_mid.run(m_bass.run(x[i])));
         const float a = std::abs(v);
-        m_env = a > m_env ? m_env + (a - m_env) * 0.02f : m_env + (a - m_env) * 0.0004f;
-        if (amount > 0 && m_env > threshold)
-            v *= std::pow(m_env / threshold, ratio - 1);
+        m_env += (a - m_env) * (a > m_env ? m_attack : m_release);
+        if (amount > 0 && m_env > threshold) {
+            const float g = std::pow(m_env / threshold, ratio - 1);
+            squeeze = std::min(squeeze, g);
+            v *= g;
+        }
         v *= gain * (1 + amount * 0.5f);
         // Soft limiter: straight up to 0.7, never above 1.
         const float m = std::abs(v);
@@ -160,6 +234,7 @@ void MicDsp::process(float *x)
         x[i] = v;
     }
     m_outDb = rmsDb(x, kBlock);
+    m_reduction = -20 * std::log10(squeeze);
 }
 
 std::vector<float> spectrumDb(const float *samples, int count, int bands, float lowHz, float highHz, int rate)
@@ -218,11 +293,11 @@ QString config(const MicSettings &s, const QString &deviceName)
     if (s.lowCutHz > 0)
         t += QString("Filter %1: ON HPQ Fc %2 Hz Q 0.707\n").arg(f++).arg(n(s.lowCutHz));
     if (s.bassDb != 0)
-        t += QString("Filter %1: ON LSC Fc 180 Hz Gain %2 dB Q 0.707\n").arg(f++).arg(n(s.bassDb));
+        t += QString("Filter %1: ON LSC Fc %3 Hz Gain %2 dB Q 0.707\n").arg(f++).arg(n(s.bassDb), n(s.bassHz));
     if (s.midDb != 0)
-        t += QString("Filter %1: ON PK Fc 1800 Hz Gain %2 dB Q 0.9\n").arg(f++).arg(n(s.midDb));
+        t += QString("Filter %1: ON PK Fc %3 Hz Gain %2 dB Q %4\n").arg(f++).arg(n(s.midDb), n(s.midHz), n(s.midQ));
     if (s.trebleDb != 0)
-        t += QString("Filter %1: ON HSC Fc 5500 Hz Gain %2 dB Q 0.707\n").arg(f++).arg(n(s.trebleDb));
+        t += QString("Filter %1: ON HSC Fc %3 Hz Gain %2 dB Q 0.707\n").arg(f++).arg(n(s.trebleDb), n(s.trebleHz));
     if (s.denoise)
         t += "# RNNoise as a VST plugin, https://github.com/werman/noise-suppression-for-voice\nVSTPlugin: Library rnnoise_mono.dll\n";
     return t;

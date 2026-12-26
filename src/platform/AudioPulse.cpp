@@ -408,6 +408,7 @@ private:
                 QMutexLocker lock(&m_dspLock);
                 m_dsp.process(block);
                 v.inDb = m_dsp.inputDb();
+                v.reduction = m_dsp.reductionDb();
                 v.outDb = m_dsp.outputDb();
                 v.open = m_dsp.gateOpen();
             }

@@ -3,6 +3,8 @@
 #include "AudioBackend.h"
 #include "Module.h"
 
+#include <QElapsedTimer>
+
 // Plan item 1: outputs, microphone with a virtual clean source, presets per program.
 class AudioModule : public Module
 {
@@ -24,6 +26,11 @@ class AudioModule : public Module
     Q_PROPERTY(bool autoPreset READ autoPreset WRITE setAutoPreset NOTIFY presetChanged)
     Q_PROPERTY(QVariantMap meter READ meter NOTIFY meterChanged)
     Q_PROPERTY(double peak READ peak NOTIFY meterChanged)
+    Q_PROPERTY(bool studio READ studio WRITE setStudio NOTIFY presetChanged)
+    // automatic setup: idle | silence | voice | done | failed
+    Q_PROPERTY(QString autoStage READ autoStage NOTIFY autoChanged)
+    Q_PROPERTY(double autoPart READ autoPart NOTIFY autoChanged)
+    Q_PROPERTY(QString autoNote READ autoNote NOTIFY autoChanged)
 
 public:
     explicit AudioModule(QObject *parent);
@@ -49,6 +56,16 @@ public:
     void setAutoPreset(bool on);
     QVariantMap meter() const { return m_meter; }
     double peak() const { return m_peak; }
+    bool studio() const { return setting("audio.studio").toBool(); }
+    void setStudio(bool on) { remember("audio.studio", on); emit presetChanged(); }
+    QString autoStage() const { return m_autoStage; }
+    double autoPart() const { return m_autoPart; }
+    QString autoNote() const { return m_autoNote; }
+
+    // gain in dB of the equalizer at each of these frequencies, for the curve
+    Q_INVOKABLE QVariantList eqCurve(const QVariantList &hz) const;
+    Q_INVOKABLE void startAuto();
+    Q_INVOKABLE void stopAuto();
 
     Q_INVOKABLE void useOutput(const QString &id);
     Q_INVOKABLE void useInput(const QString &id);
@@ -71,6 +88,7 @@ signals:
     void changed();
     void presetChanged();
     void meterChanged();
+    void autoChanged();
 
 private:
     QVariantList streams(bool recording) const;
@@ -78,6 +96,7 @@ private:
     void savePresets();
     void autoSwitch();
     QString realInput() const;
+    void listen();
 
     AudioBackend *m_audio;
     QList<MicSettings> m_presets;
@@ -86,6 +105,10 @@ private:
     QVariantMap m_meter;
     QTimer m_tick;
     QString m_autoFor;
+    QString m_autoStage = "idle", m_autoNote;
+    std::vector<float> m_silence, m_voice;
+    QElapsedTimer m_autoClock;
+    double m_autoPart = 0;
     double m_peak = 0;
     bool m_page = false, m_restored = false;
 };
